@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinBizLaw Hub — ระบบการเรียนรู้วิชากฎหมายว่าด้วยการเงินและธุรกิจโลกสมัยใหม่</title>
+
+  <!-- Google Fonts: IBM Plex Sans Thai (UI/Headings) & Sarabun (Long-form Reading) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Thai"', 'sans-serif'],
+            reading: ['"Sarabun"', '"IBM Plex Sans Thai"', 'sans-serif'],
+          },
+          colors: {
+            navy: '#0F172A',
+            royal: '#2563EB',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Custom typography & smooth reading transitions */
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+    }
+    .reading-area {
+      font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif;
+      transition: font-size 0.2s ease;
+    }
+    .font-size-sm .reading-area { font-size: 0.95rem; line-height: 1.75; }
+    .font-size-md .reading-area { font-size: 1.08rem; line-height: 1.85; }
+    .font-size-lg .reading-area { font-size: 1.24rem; line-height: 1.95; }
+
+    /* Highlight currently spoken TTS block */
+    .tts-speaking {
+      background-color: rgba(37, 99, 235, 0.12) !important;
+      border-color: #2563EB !important;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+      transition: all 0.25s ease;
+    }
+    .dark .tts-speaking {
+      background-color: rgba(59, 130, 246, 0.22) !important;
+      border-color: #60A5FA !important;
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+    /* SVG Mind Map transitions */
+    .map-node { cursor: pointer; transition: transform 0.15s ease, filter 0.15s ease; }
+    .map-node:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-size-md transition-colors duration-200">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="switchTab('learn')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
+            <i data-lucide="scale" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="font-bold text-base sm:text-lg tracking-tight flex items-center gap-2">
+              FinBizLaw Hub
+              <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">PDPA Edition</span>
+            </div>
+            <div class="text-[11px] text-slate-400 hidden md:block">ระบบการเรียนรู้วิชากฎหมายว่าด้วยการเงินและธุรกิจโลกสมัยใหม่</div>
+          </div>
+        </div>
+
+        <!-- Global Search Bar -->
+        <div class="relative flex-1 max-w-md hidden lg:block">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="globalSearchInput" type="text" placeholder="ค้นหาบทเรียน, มาตรา, คดีตัวอย่าง, ข้อหารือ สคส..."
+              class="w-full bg-slate-800/90 text-sm text-white placeholder-slate-400 pl-10 pr-4 py-2 rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              oninput="handleGlobalSearch(this.value)" onfocus="handleGlobalSearch(this.value)" />
+          </div>
+          <div id="globalSearchResults" class="hidden absolute left-0 right-0 mt-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 max-h-80 overflow-y-auto z-50"></div>
+        </div>
+
+        <!-- Right Controls: Progress, Font Size, Theme -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Progress Pill -->
+          <div class="hidden sm:flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700" title="ความคืบหน้าการเรียน">
+            <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i>
+            <span class="text-xs font-medium text-slate-300">เรียนจบแล้ว</span>
+            <span id="headerProgressText" class="text-xs font-bold text-emerald-400">0/8</span>
+          </div>
+
+          <!-- Font Size Adjuster -->
+          <div class="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700" title="ปรับขนาดตัวอักษรการอ่าน">
+            <button onclick="setFontSize('sm')" id="btnFontSm" class="px-2 py-1 text-xs rounded-lg font-medium text-slate-300 hover:text-white">ก</button>
+            <button onclick="setFontSize('md')" id="btnFontMd" class="px-2 py-1 text-xs rounded-lg font-bold bg-blue-600 text-white">ก</button>
+            <button onclick="setFontSize('lg')" id="btnFontLg" class="px-2 py-1 text-sm rounded-lg font-medium text-slate-300 hover:text-white">ก</button>
+          </div>
+
+          <!-- Dark/Light Theme Toggle -->
+          <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="สลับโหมดมืด/สว่าง">
+            <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Mode Tabs -->
+      <nav class="flex items-center gap-1 overflow-x-auto pb-2 -mb-px no-scrollbar">
+        <button onclick="switchTab('learn')" data-tab="learn" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition bg-blue-600 text-white">
+          <i data-lucide="book-open" class="w-4 h-4"></i> บทเรียน (อ่าน &amp; ฟัง)
+        </button>
+        <button onclick="switchTab('map')" data-tab="map" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="network" class="w-4 h-4"></i> ผังโครงสร้างเนื้อหา
+        </button>
+        <button onclick="switchTab('upload')" data-tab="upload" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i> อัปโหลดสไลด์ &amp; คลิป
+        </button>
+        <button onclick="switchTab('cases')" data-tab="cases" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="gavel" class="w-4 h-4"></i> คลังคดี &amp; ข้อหารือ สคส.
+        </button>
+        <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="check-square" class="w-4 h-4"></i> แบบทดสอบ (Quiz)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 pb-28">
+
+    <!-- ==================== VIEW 1: LEARN (READ & LISTEN) ==================== -->
+    <section id="view-learn" class="view-section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Sidebar: Curriculum Outline -->
+        <aside class="lg:col-span-4 xl:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden lg:sticky lg:top-32">
+          <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="list-tree" class="w-4 h-4 text-blue-600"></i> สารบัญบทเรียน
+              </h2>
+              <span id="sidebarModuleCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">8 โมดูล</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (อ้างอิงสไลด์ รศ.ตรีเนตร สาระพงษ์)</p>
+            <!-- Progress bar -->
+            <div class="mt-3">
+              <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                <span>ความคืบหน้า</span>
+                <span id="sidebarProgressPct">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div id="sidebarProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+          <div id="moduleSidebarList" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[65vh] overflow-y-auto"></div>
+        </aside>
+
+        <!-- Main Learning Workspace -->
+        <div class="lg:col-span-8 xl:col-span-9 space-y-5">
+          <!-- Module Header Card -->
+          <div id="moduleHeaderCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Module Sub-tabs -->
+          <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <button onclick="switchModuleSubTab('read')" data-subtab="read" class="subtab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-blue-600 text-white">
+              <i data-lucide="book-open-text" class="w-4 h-4"></i> อ่านสรุป &amp; ฟังเสียง
+            </button>
+            <button onclick="switchModuleSubTab('media')" data-subtab="media" class="subtab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <i data-lucide="play-circle" class="w-4 h-4"></i> คลิปบรรยาย &amp; สไลด์
+            </button>
+            <button onclick="switchModuleSubTab('cases')" data-subtab="cases" class="subtab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <i data-lucide="scale" class="w-4 h-4"></i> คดีตัวอย่าง &amp; ข้อหารือ
+            </button>
+          </div>
+
+          <!-- Sub-tab 1: Read & Listen -->
+          <div id="subtab-read" class="space-y-5 reading-area"></div>
+
+          <!-- Sub-tab 2: Lecture Video & Slide Deck Viewer -->
+          <div id="subtab-media" class="hidden space-y-5"></div>
+
+          <!-- Sub-tab 3: Module Related Cases -->
+          <div id="subtab-cases" class="hidden space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: KNOWLEDGE MAP ==================== -->
+    <section id="view-map" class="view-section hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="network" class="w-6 h-6 text-blue-600"></i> ผังโครงสร้างเนื้อหา (Interactive Knowledge Map)
+          </h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">คลิกที่โหนดใดก็ได้เพื่อดูคำอธิบายแบบเข้าใจง่าย กดฟังเสียง หรือเพิ่มหัวข้อใหม่เข้าสู่แผนผังรายวิชา</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <button onclick="setMapMode('graph')" id="btnMapGraph" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-300 shadow-sm">Mind Map (Graph)</button>
+            <button onclick="setMapMode('tree')" id="btnMapTree" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">ลำดับขั้น (Tree)</button>
+          </div>
+          <button onclick="toggleAddNodeModal(true)" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> เพิ่มหัวข้อเข้าผังโครงสร้าง
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Map Canvas / Tree Container -->
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+          <div id="mapGraphToolbar" class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">คลิกที่กล่องหัวข้อเพื่อดูรายละเอียดและฟังเสียง</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="zoomMap(0.15)" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100" title="ซูมเข้า"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+              <button onclick="zoomMap(-0.15)" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100" title="ซูมออก"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
+              <button onclick="resetMapZoom()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100">รีเซ็ต</button>
+            </div>
+          </div>
+          <div id="mapGraphContainer" class="relative w-full h-[580px] overflow-auto bg-slate-50/50 dark:bg-slate-950/50 p-4">
+            <svg id="knowledgeMapSvg" class="w-full h-full min-w-[820px] min-h-[540px]"></svg>
+          </div>
+          <div id="mapTreeContainer" class="hidden p-5 max-h-[580px] overflow-y-auto space-y-3"></div>
+        </div>
+
+        <!-- Side Node Inspector -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm h-fit lg:sticky lg:top-32">
+          <div id="mapInspectorContent">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: UPLOAD STUDIO ==================== -->
+    <section id="view-upload" class="view-section hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="upload-cloud" class="w-6 h-6 text-blue-600"></i> Course Studio — อัปโหลดสไลด์ &amp; คลิปการบรรยาย
+          </h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">สำหรับอาจารย์และนักศึกษา: เพิ่มไฟล์สไลด์ (PDF/รูปภาพ), อัปโหลดคลิปบรรยายหรือลิงก์ YouTube พร้อมแปลงเนื้อหาเป็นบทเรียนที่อ่านได้ ฟังเสียงได้ และเชื่อมเข้าผังโครงสร้างทันที</p>
+        </div>
+        <button onclick="fillDemoUpload()" class="shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> โหลดตัวอย่างบทเรียนเพิ่ม (Demo: กฎหมายสินทรัพย์ดิจิทัล)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: File Uploaders -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Slide Uploader -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h2 class="font-bold text-sm text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+              <i data-lucide="file-text" class="w-4 h-4 text-blue-600"></i> 1. อัปโหลดไฟล์สไลด์ (PDF / รูปภาพ / PPTX)
+            </h2>
+            <label for="slideFileInput" class="block border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-400 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-50/60 dark:bg-slate-800/40">
+              <i data-lucide="file-up" class="w-8 h-8 text-blue-500 mx-auto mb-2"></i>
+              <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">คลิกเพื่อเลือกไฟล์สไลด์ หรือวางไฟล์ที่นี่</p>
+              <p class="text-xs text-slate-500 mt-1">รองรับ .pdf, .png, .jpg, .webp, .pptx (เลือกได้หลายไฟล์)</p>
+              <input id="slideFileInput" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.pptx" class="hidden" onchange="handleSlideUpload(event)" />
+            </label>
+            <div id="uploadedSlidesPreview" class="mt-3 space-y-2"></div>
+          </div>
+
+          <!-- Video Uploader / YouTube Link -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h2 class="font-bold text-sm text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+              <i data-lucide="video" class="w-4 h-4 text-rose-500"></i> 2. อัปโหลดคลิปบรรยาย หรือแปะลิงก์ YouTube
+            </h2>
+            <div class="space-y-3">
+              <label for="videoFileInput" class="block border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-rose-500 rounded-2xl p-4 text-center cursor-pointer transition bg-slate-50/60 dark:bg-slate-800/40">
+                <i data-lucide="film" class="w-6 h-6 text-rose-500 mx-auto mb-1"></i>
+                <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">เลือกไฟล์วิดีโอจากเครื่อง (.mp4, .webm, .mov)</p>
+                <input id="videoFileInput" type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" onchange="handleVideoUpload(event)" />
+              </label>
+
+              <div class="flex items-center gap-2 text-xs text-slate-400">
+                <div class="flex-1 h-px bg-slate-200 dark:bg-slate-700"></div>
+                <span>หรือใช้ลิงก์ YouTube</span>
+                <div class="flex-1 h-px bg-slate-200 dark:bg-slate-700"></div>
+              </div>
+
+              <input id="youtubeUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=..."
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                oninput="previewYoutubeUrl(this.value)" />
+              <div id="uploadedVideoPreview" class="mt-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Lesson Metadata & Script Form -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <h2 class="font-bold text-base text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+            <i data-lucide="pen-tool" class="w-5 h-5 text-emerald-600"></i> 3. ข้อมูลบทเรียน &amp; เนื้อหาสำหรับอ่าน/ฟังเสียง (TTS)
+          </h2>
+          <form id="createLessonForm" onsubmit="handleCreateLesson(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">ชื่อบทเรียน / หัวข้อ *</label>
+                <input id="lessonTitleInput" type="text" required placeholder="เช่น กฎหมายสินทรัพย์ดิจิทัลและคริปโทเคอร์เรนซี"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">หมวดหมู่วิชา</label>
+                <select id="lessonCategoryInput" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="กฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)">กฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)</option>
+                  <option value="กฎหมายการเงินและฟินเทค (FinTech Law)">กฎหมายการเงินและฟินเทค (FinTech Law)</option>
+                  <option value="กฎหมายธุรกิจดิจิทัลและ e-Commerce">กฎหมายธุรกิจดิจิทัลและ e-Commerce</option>
+                  <option value="กฎหมายสินทรัพย์ดิจิทัล (Digital Assets)">กฎหมายสินทรัพย์ดิจิทัล (Digital Assets)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">สรุปสั้น 1 นาที (ใช้สำหรับกล่องสรุปและปุ่มฟังสรุปย่อ) *</label>
+              <textarea id="lessonSummaryInput" rows="2" required placeholder="อธิบายภาพรวมของบทเรียนนี้แบบกระชับ เข้าใจง่าย..."
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">เนื้อหาบทเรียนฉบับเต็ม (ระบบจะจัดหน้าให้อ่านง่ายและอ่านออกเสียงภาษาไทยได้ทันที) *</label>
+              <textarea id="lessonBodyInput" rows="5" required placeholder="พิมพ์หรือวางเนื้อหาการบรรยาย... (ขึ้นย่อหน้าใหม่เพื่อแบ่งเป็นส่วนๆ)"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">ประเด็นสำคัญ / Key Takeaways (แยกแต่ละข้อด้วยการขึ้นบรรทัดใหม่)</label>
+              <textarea id="lessonBulletsInput" rows="3" placeholder="ประเด็นสำคัญข้อที่ 1&#10;ประเด็นสำคัญข้อที่ 2&#10;ประเด็นสำคัญข้อที่ 3"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
+              <button type="button" onclick="resetUploadForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">ล้างฟอร์ม</button>
+              <button type="submit" class="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-md transition">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i> สร้างบทเรียนและอัปเดตผังโครงสร้าง
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: CASE STUDIES & PDPC LIBRARY ==================== -->
+    <section id="view-cases" class="view-section hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="gavel" class="w-6 h-6 text-amber-600"></i> คลังคดีตัวอย่าง ข้อหารือ สคส. และแบบฟอร์มจริง
+            </h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">รวบรวมคดีต่างประเทศ ข้อหารือ สคส. เล่ม 1 (ลว. 10 ก.พ. 2566) และตัวอย่างเอกสารปฏิบัติงานจากสไลด์</p>
+          </div>
+          <div class="relative w-full md:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="caseSearchInput" type="text" placeholder="ค้นหาชื่อคดี, ประเทศ, คำสำคัญ..."
+              class="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              oninput="renderCasesLibrary()" />
+          </div>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button onclick="setCaseFilter('all')" data-casefilter="all" class="case-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-blue-600">ทั้งหมด</button>
+          <button onclick="setCaseFilter('foreign')" data-casefilter="foreign" class="case-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200">🌍 คดีต่างประเทศ (11 คดี)</button>
+          <button onclick="setCaseFilter('pdpc')" data-casefilter="pdpc" class="case-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200">🏛️ ข้อหารือ สคส. เล่ม 1 (9 เรื่อง)</button>
+          <button onclick="setCaseFilter('template')" data-casefilter="template" class="case-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200">📄 ตัวอย่างเอกสาร/แบบฟอร์ม (4 แบบ)</button>
+        </div>
+      </div>
+
+      <div id="casesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: QUIZ ==================== -->
+    <section id="view-quiz" class="view-section hidden max-w-3xl mx-auto space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="check-square" class="w-6 h-6 text-emerald-600"></i> แบบทดสอบวัดความเข้าใจ PDPA (10 ข้อ)
+            </h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">คำถามเชิงสถานการณ์จริงจากสไลด์การบรรยาย พร้อมเฉลยและคำอธิบายหลักกฎหมายทันที</p>
+          </div>
+          <button onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">เริ่มทำใหม่</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== PERSISTENT AUDIO PLAYER DOCK (TTS) ==================== -->
+  <div id="audioPlayerDock" class="hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-t border-slate-700 shadow-2xl">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- Track Info -->
+      <div class="flex items-center gap-3 w-full sm:w-auto min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shrink-0 animate-pulse" id="audioPulseIcon">
+          <i data-lucide="headphones" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div id="audioTrackTitle" class="text-sm font-bold truncate">กำลังอ่านออกเสียง...</div>
+          <div id="audioTrackStatus" class="text-xs text-blue-300 truncate">ส่วนที่ 1 / 1 • เสียงภาษาไทย (Web Speech API)</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end">
+        <!-- Progress bar -->
+        <div class="hidden md:flex items-center gap-2 w-40">
+          <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="audioProgressBar" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="audioProgressText" class="text-[11px] text-slate-300 font-mono">0%</span>
+        </div>
+
+        <!-- Speed Selector -->
+        <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700 text-xs">
+          <button onclick="setSpeechRate(0.8)" data-rate="0.8" class="rate-btn px-2 py-1 rounded-md text-slate-300">0.8x</button>
+          <button onclick="setSpeechRate(1.0)" data-rate="1.0" class="rate-btn px-2 py-1 rounded-md bg-blue-600 text-white font-bold">1.0x</button>
+          <button onclick="setSpeechRate(1.25)" data-rate="1.25" class="rate-btn px-2 py-1 rounded-md text-slate-300">1.25x</button>
+          <button onclick="setSpeechRate(1.5)" data-rate="1.5" class="rate-btn px-2 py-1 rounded-md text-slate-300">1.5x</button>
+        </div>
+
+        <!-- Play/Pause & Stop -->
+        <div class="flex items-center gap-2">
+          <button onclick="togglePauseSpeech()" id="btnPlayPause" class="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white transition" title="เล่น / หยุดชั่วคราว">
+            <i data-lucide="pause" class="w-4 h-4"></i>
+          </button>
+          <button onclick="stopSpeech()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white transition" title="หยุดฟัง">
+            <i data-lucide="square" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD NODE TO KNOWLEDGE MAP ==================== -->
+  <div id="addNodeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-5 h-5 text-blue-600"></i> เพิ่มหัวข้อเข้าผังโครงสร้าง
+        </h3>
+        <button onclick="toggleAddNodeModal(false)" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="handleAddMapNode(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ชื่อหัวข้อ / โหนดใหม่ *</label>
+          <input id="newNodeTitle" type="text" required placeholder="เช่น กฎหมายสินทรัพย์ดิจิทัล (พ.ร.ก. 2561)"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">คำอธิบายแบบเข้าใจง่าย (อ่านและฟังได้) *</label>
+          <textarea id="newNodeDesc" rows="3" required placeholder="อธิบายสาระสำคัญของหัวข้อนี้..."
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">สีประจำหมวดหมู่</label>
+          <select id="newNodeColor" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <option value="#2563EB">น้ำเงิน (Royal Indigo)</option>
+            <option value="#059669">เขียว (Emerald)</option>
+            <option value="#D97706">ส้มอำพัน (Amber)</option>
+            <option value="#E11D48">แดงกุหลาบ (Rose)</option>
+            <option value="#7C3AED">ม่วง (Violet)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="toggleAddNodeModal(false)" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">เพิ่มลงผังโครงสร้าง</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. PRE-LOADED DATA: 8 PDPA MODULES, CASES, PDPC OPINIONS, TEMPLATES, QUIZ
+    // =========================================================================
+    const MODULES = [
+      {
+        id: 'm1',
+        code: 'โมดูล 1',
+        title: 'ภาพรวม PDPA และวงจรชีวิตข้อมูลส่วนบุคคล',
+        shortTitle: 'ภาพรวม & วงจรชีวิตข้อมูล',
+        category: 'กฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)',
+        readTime: '6 นาที',
+        color: '#2563EB',
+        legalArticles: ['พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562', 'หลักการพื้นฐาน GDPR'],
+        summary: 'กฎหมาย PDPA คุ้มครองข้อมูลส่วนบุคคลใน 3 กิจกรรมหลัก คือ การรวบรวม ใช้ และเปิดเผย โดยมีกฎเหล็กว่า ห้ามดำเนินการหากไม่มีฐานทางกฎหมายรองรับ และเมื่อหมดความจำเป็นต้องลบ ทำลาย หรือทำให้เป็นข้อมูลนิรนาม หากฝ่าฝืนมีทั้งโทษทางปกครอง อาญา และความรับผิดทางแพ่ง',
+        sections: [
+          {
+            heading: 'กิจกรรมที่ต้องปฏิบัติตามกฎหมาย & กฎเหล็ก PDPA',
+            content: 'กฎหมาย PDPA บังคับใช้กับ 3 กิจกรรมหลัก ได้แก่ 1) การเก็บรวบรวม 2) การใช้ และ 3) การเปิดเผยข้อมูลส่วนบุคคล โดยมีหลักการสำคัญคือ "ห้ามถ้าไม่มีฐาน" กล่าวคือ ก่อนรวบรวมข้อมูลต้องมีฐานทางกฎหมาย (Lawful Basis) เช่น ความยินยอม สัญญา หรือกฎหมาย พร้อมแจ้ง Privacy Notice ให้เจ้าของข้อมูลทราบอย่างโปร่งใส และเก็บเท่าที่จำเป็น',
+            bullets: [
+              'ตัวอย่างการละเมิดใกล้ตัว: พนักงานขนส่งแอบนำเบอร์โทรจากหน้ากล่องพัสดุไปแอดไลน์ทักจีบลูกค้า ถือเป็นการนำข้อมูลไปใช้นอกวัตถุประสงค์',
+              'ตัวอย่างขายสินค้าออนไลน์: ร้านค้าโพสต์รูปสลิปโอนเงินหรือเลขพัสดุที่มีชื่อ-ที่อยู่-เบอร์โทรลูกค้าลงโซเชียล ถือเป็นการเปิดเผยข้อมูลส่วนบุคคลโดยมิชอบ',
+              'เมื่อหมดความจำเป็นหรือครบระยะเวลาจัดเก็บ ต้องดำเนินการ ลบ ทำลาย หรือทำให้เป็นข้อมูลนิรนาม (Anonymization)'
+            ]
+          },
+          {
+            heading: 'ความแตกต่างระหว่าง ข้อมูลนิรนาม (Anonymous) กับ ข้อมูลแฝง (Pseudonymized)',
+            content: 'การลดความเสี่ยงในการเก็บข้อมูลทำได้ 2 ระดับ ซึ่งมีผลทางกฎหมายต่างกัน:',
+            table: {
+              headers: ['ประเภทข้อมูล', 'ลักษณะ', 'สถานะภายใต้กฎหมาย PDPA'],
+              rows: [
+                ['ข้อมูลนิรนาม (Anonymous Data)', 'ตัดข้อมูลระบุตัวตนออกทั้งหมดจนไม่สามารถย้อนกลับมาระบุตัวบุคคลได้อีกเลย', 'ไม่ถือเป็นข้อมูลส่วนบุคคล (พ้นความคุ้มครอง PDPA)'],
+                ['ข้อมูลแฝง (Pseudonymized Data)', 'แทนที่ชื่อด้วยรหัส เช่น PT-78342 แต่ยังมีตารางเทียบ (Key) ที่ย้อนกลับมาดูได้ว่าคือใคร', 'ยังถือเป็นข้อมูลส่วนบุคคล (ต้องคุ้มครองตาม PDPA)']
+              ]
+            }
+          },
+          {
+            heading: 'โครงสร้างบทกำหนดโทษเมื่อเกิดการละเมิด',
+            content: 'หากผู้ควบคุมข้อมูลส่วนบุคคลหรือผู้ประมวลผลไม่ปฏิบัติตามกฎหมาย หรือปล่อยให้ข้อมูลรั่วไหล อาจต้องรับผิด 3 ทาง ได้แก่:',
+            bullets: [
+              'โทษทางปกครอง: ค่าปรับทางปกครองสูงสุดไม่เกิน 1 ล้าน, 3 ล้าน หรือ 5 ล้านบาท (ขึ้นอยู่กับความผิดและประเภทข้อมูล)',
+              'โทษทางอาญา: จำคุกและ/หรือปรับ (กรณีใช้หรือเปิดเผยข้อมูลอ่อนไหวโดยมิชอบเพื่อแสวงหาประโยชน์หรือทำให้ผู้อื่นเสียหาย)',
+              'ความรับผิดทางแพ่ง: ชดใช้ค่าสินไหมทดแทนตามจริง และศาลมีอำนาจสั่งจ่ายค่าสินไหมทดแทนเชิงลงโทษได้อีกไม่เกิน 2 เท่า'
+            ]
+          }
+        ],
+        warnings: [
+          'ห้ามโพสต์สลิปโอนเงิน เลขพัสดุ หรือภาพบัตรประชาชนลูกค้าลงหน้าเพจโดยไม่เซ็นเซอร์ข้อมูลส่วนบุคคล',
+          'แม้มีฐานทางกฎหมายแล้ว แต่หากส่งต่อข้อมูลให้บุคคลที่ 3 โดยไม่สอดคล้องกับวัตถุประสงค์เดิม ยังถือว่าผิดกฎหมาย'
+        ],
+        slides: [
+          { title: 'PDPA คืออะไร?', subtitle: 'Personal Data Protection Act พ.ศ. 2562', points: ['คุ้มครองสิทธิความเป็นส่วนตัวของบุคคลธรรมดา', 'ครอบคลุม 3 กิจกรรม: รวบรวม - ใช้ - เปิดเผย', 'กฎเหล็ก: ห้ามทำถ้าไม่มีฐานทางกฎหมาย (Lawful Basis)'] },
+          { title: 'วงจรชีวิตข้อมูล (Data Lifecycle)', subtitle: 'ตั้งแต่รับเข้ามาจนถึงทำลายทิ้ง', points: ['1. รวบรวม (ต้องมีฐาน + แจ้ง Privacy Notice)', '2. ใช้และเปิดเผย (ตามวัตถุประสงค์ + รักษาความปลอดภัย + บันทึก ROPA)', '3. ส่งต่อให้ผู้ประมวลผล (ต้องทำสัญญา DPA)', '4. ลบ / ทำลาย / ทำเป็นข้อมูลนิรนาม เมื่อหมดความจำเป็น'] },
+          { title: 'กรณีละเมิดใกล้ตัวที่พบบ่อย', subtitle: 'บทเรียนจากชีวิตจริง', points: ['พนักงานไปรษณีย์เอาเบอร์หน้ากล่องไปแอดไลน์ลูกค้า', 'แม่ค้าออนไลน์โพสต์สลิป/เลขพัสดุที่มีชื่อ-เบอร์โทรลูกค้า', 'บริษัทประกันส่งข้อมูลบัญชีธนาคารลูกค้าไปให้คลินิก (คดีสิงคโปร์ 2016)'] }
+        ],
+        videoType: 'narrator',
+        videoUrl: '',
+        uploadedSlides: [],
+        relatedCaseIds: ['c-sg-2016']
+      },
+      {
+        id: 'm2',
+        code: 'โมดูล 2',
+        title: 'ประเภทและคุณภาพข้อมูลส่วนบุคคล',
+        shortTitle: 'ประเภท & คุณภาพข้อมูล',
+        category: 'กฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)',
+        readTime: '7 นาที',
+        color: '#E11D48',
+        legalArticles: ['มาตรา 6 (นิยาม)', 'มาตรา 26 (ข้อมูลอ่อนไหว)', 'มาตรา 35 (คุณภาพข้อมูล)'],
+        summary: 'ข้อมูลส่วนบุคคลคือข้อมูลที่ระบุตัวบุคคลธรรมดาได้ทั้งทางตรงและทางอ้อม ไม่รวมข้อมูลนิติบุคคลและผู้ถึงแก่กรรม แบ่งเป็นข้อมูลทั่วไปและข้อมูลอ่อนไหว (ม.26) เช่น ศาสนา สุขภาพ และข้อมูลชีวภาพ (สแกนใบหน้า) นอกจากนี้ต้องรักษาคุณภาพข้อมูลให้ถูกต้อง เป็นปัจจุบัน สมบูรณ์ และไม่ทำให้เข้าใจผิด (ม.35)',
+        sections: [
+          {
+            heading: 'ความหมายและการแบ่งประเภทข้อมูลส่วนบุคคล',
+            content: 'ข้อมูลส่วนบุคคล หมายถึง ข้อมูลเกี่ยวกับบุคคลซึ่งทำให้สามารถระบุตัวบุคคลนั้นได้ไม่ว่าทางตรงหรือทางอ้อม (ทั้งที่คนอ่านได้และคอมพิวเตอร์อ่านได้) แต่ไม่รวมถึงข้อมูลของผู้ถึงแก่กรรม และไม่รวมข้อมูลนิติบุคคล (ตามข้อหารือ สคส. เล่ม 1)',
+            table: {
+              headers: ['กลุ่มข้อมูล', 'ตัวอย่างข้อมูล', 'ข้อสังเกตสำคัญ'],
+              rows: [
+                ['ระบุตัวตนทางตรง', 'ชื่อ-นามสกุล, เลขบัตรประชาชน, พาสปอร์ต, ภาพถ่ายใบหน้า, เบอร์โทร, อีเมล', 'อ่านดูก็รู้ทันทีว่าเป็นใคร'],
+                ['ระบุตัวตนทางอ้อม', 'IP Address, Cookies ID, MAC Address, URL, รหัสไปรษณีย์, Username', 'ต้องใช้ประกอบกับข้อมูลอื่นเพื่อระบุตัวบุคคล'],
+                ['ข้อมูลอ่อนไหว (ม.26)', 'เชื้อชาติ, เผ่าพันธุ์, ความเห็นทางการเมือง, ศาสนา, พฤติกรรมทางเพศ, ประวัติอาชญากรรม, สุขภาพ, ความพิการ, สหภาพแรงงาน, พันธุกรรม, ข้อมูลชีวภาพ', 'เสี่ยงต่อการเลือกปฏิบัติ ห้ามเก็บเว้นแต่มีฐานพิเศษหรือยินยอมโดยชัดแจ้ง']
+              ]
+            }
+          },
+          {
+            heading: 'ข้อมูลชีวภาพ (Biometric Data) คืออะไร?',
+            content: 'ข้อมูลชีวภาพคือการนำลักษณะเด่นทางกายภาพหรือพฤติกรรมมายืนยันตัวตน เช่น การจดจำใบหน้า (Facial Recognition), ลายพิมพ์นิ้วมือ, ม่านตา/จอประสาทตา, การจดจำเสียง รวมถึงพฤติกรรมทางชีวภาพ เช่น การวิเคราะห์การเดิน หรือจังหวะการกดแป้นพิมพ์ ซึ่งถือเป็นข้อมูลอ่อนไหวตาม ม.26 วรรคสอง',
+            bullets: [
+              'การสแกนใบหน้าผู้เยาว์อายุ 7-20 ปี เพื่อเปิดบัญชี Mobile Banking ถือเป็นการเก็บข้อมูลชีวภาพ ต้องมีฐานตาม ม.26 หรือขอความยินยอมโดยชัดแจ้งตาม ม.19-20'
+            ]
+          },
+          {
+            heading: 'หลักคุณภาพข้อมูล (มาตรา 35) และเทคนิคการเซ็นเซอร์ (Masking)',
+            content: 'ผู้ควบคุมข้อมูลส่วนบุคคลมีหน้าที่ดูแลให้ข้อมูลส่วนบุคคลมีลักษณะ 4 ประการ คือ 1) ถูกต้อง 2) เป็นปัจจุบัน 3) สมบูรณ์ และ 4) ไม่ก่อให้เกิดความเข้าใจผิด และไม่ควรเปิดเผยข้อมูลเกินจำเป็นในการยืนยันตัวตน',
+            bullets: [
+              'การยืนยันตัวตนทางโทรศัพท์หรือเอกสาร ควรปกปิดข้อมูลบางส่วนด้วยเครื่องหมาย X เช่น เบอร์โทร 083-58X-XXXX (ปกปิดอย่างน้อย 5 ตัว) หรือเลขบัตรประชาชน X XXX5 6789X XX X',
+              'ต้องตรวจสอบตัวตนของผู้ที่โทรมาขอเปลี่ยนแปลงหรือรีเซ็ตรหัสผ่านอย่างเคร่งครัด เพื่อป้องกันการสวมรอย'
+            ]
+          }
+        ],
+        warnings: [
+          'อย่าแอบเก็บ แอบถ่าย หรือแอบบันทึกข้อมูลโดยเจ้าของข้อมูลไม่รู้ตัว',
+          'ระวังการตีความประเภทข้อมูลผิด เช่น คิดว่าหมู่โลหิตหรือศาสนาบนบัตรประชาชนเป็นข้อมูลทั่วไป ทั้งที่เป็นข้อมูลอ่อนไหว',
+          'หากเจ้าของข้อมูลแจ้งขออัปเดตที่อยู่หรือข้อมูลส่วนตัว ต้องดำเนินการแก้ไขทันที'
+        ],
+        slides: [
+          { title: 'ข้อมูลทั่วไป vs ข้อมูลอ่อนไหว', subtitle: 'แยกให้ถูกก่อนเลือกฐานกฎหมาย', points: ['ข้อมูลทั่วไป: ชื่อ ที่อยู่ เบอร์โทร อีเมล IP Address Cookies', 'ข้อมูลอ่อนไหว (ม.26): ศาสนา สุขภาพ ประวัติอาชญากรรม เชื้อชาติ ข้อมูลชีวภาพ', 'นิติบุคคล และ ผู้ถึงแก่กรรม ไม่ได้รับความคุ้มครองตาม PDPA'] },
+          { title: 'ข้อมูลชีวภาพ (Biometric)', subtitle: 'ลักษณะเด่นทางกายภาพและพฤติกรรม', points: ['สรีระทางกายภาพ: สแกนใบหน้า ลายนิ้วมือ จอประสาทตา เสียง', 'พฤติกรรม: การเดิน การจ้องมอง ลายมือชื่อ การกดแป้นพิมพ์', 'ต้องขอความยินยอมโดยชัดแจ้ง (Explicit Consent) หากไม่มีข้อยกเว้น ม.26'] },
+          { title: 'คุณภาพข้อมูล (ม.35) & การปกปิดข้อมูล', subtitle: 'ถูกต้อง ปัจจุบัน สมบูรณ์ ไม่เข้าใจผิด', points: ['ตัวอย่างคดีฮ่องกง 2008: ไม่แก้ที่อยู่ส่งใบแจ้งหนี้บัตรเครดิต', 'ตัวอย่างคดีฮ่องกง 2005: ชายแอบอ้างเป็นสามีโทรรีเซ็ตรหัสผ่าน', 'เทคนิค Masking: ปกปิดเบอร์โทร 083-58X-XXXX อย่างน้อย 5 หลัก'] }
+        ],
+        videoType: 'narrator',
+        videoUrl: '',
+        uploadedSlides: [],
+        relatedCaseIds: ['c-hk-2008', 'c-hk-2005', 'p-face-minor', 'p-sme-dead', 't-masking']
+      },
+      {
+        id: 'm3',
+        code: 'โมดูล 3',
+        title: 'ขอบเขตการใช้บังคับและข้อยกเว้น (มาตรา 4)',
+        shortTitle: 'ขอบเขต & ข้อยกเว้น ม.4',
+        category: 'กฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)',
+        readTime: '5 นาที',
+        color: '#059669',
+        legalArticles: ['มาตรา 4 (ข้อยกเว้น 6 กลุ่ม)', 'มาตรา 5 (ขอบเขตเชิงพื้นที่)', 'มาตรา 95 (ข้อมูลก่อน 1 มิ.ย. 65)'],
+        summary: 'PDPA ยกเว้นไม่ใช้บังคับกับ 6 กิจกรรมหลัก เช่น กิจการส่วนตัว/ครอบครัว ความมั่นคง สื่อมวลชน นิติบัญญัติ กระบวนการยุติธรรมอาญา และเครดิตบูโร ในเชิงพื้นที่บังคับใช้ทั้งองค์กรในไทยและต่างประเทศที่เสนอสินค้า/ติดตามพฤติกรรมคนในไทย ส่วนข้อมูลที่เก็บก่อน 1 มิ.ย. 65 ใช้ต่อได้ตามวัตถุประสงค์เดิมแต่ต้องมีช่องทางถอนความยินยอม',
+        sections: [
+          {
+            heading: '6 กลุ่มกิจกรรมที่ได้รับยกเว้นไม่ต้องปฏิบัติตาม PDPA (มาตรา 4)',
+            content: 'แม้จะได้รับยกเว้น แต่หน่วยงานเหล่านี้ยังคงมีหน้าที่รักษาความมั่นคงปลอดภัยของข้อมูลตามมาตรฐานที่เหมาะสม:',
+            bullets: [
+              '1. ส่วนบุคคลและครอบครัวโดยแท้จริง (เช่น ถ่ายรูปครอบครัว เซฟเบอร์เพื่อนในมือถือส่วนตัว)',
+              '2. หน่วยงานรัฐด้านความมั่นคง (เช่น กม.สภาความมั่นคง ม.7, กม.ข่าวกรองฯ ม.6, พ.ร.บ.ไซเบอร์ ม.68)',
+              '3. กิจกรรมสื่อมวลชน ศิลปกรรม หรือวรรณกรรม (ต้องเป็นไปตามจริยธรรมวิชาชีพหรือประโยชน์สาธารณะเท่านั้น)',
+              '4. สภาผู้แทนราษฎร วุฒิสภา รัฐสภา และคณะกรรมาธิการ (ฝ่ายนิติบัญญัติ)',
+              '5. การพิจารณาพิพากษาคดีของศาล และกระบวนการยุติธรรมทางอาญา (ตำรวจ อัยการ ศาล คุมประพฤติ ราชทัณฑ์ ป.ป.ช. เฉพาะงานสอบสวนอาญา แต่งานธุรการหรืองานวินัยทั่วไปไม่ได้รับยกเว้น)',
+              '6. การส่งข้อมูลเครดิตระหว่างสถาบันการเงินกับบริษัทข้อมูลเครดิต (เครดิตบูโร)'
+            ]
+          },
+          {
+            heading: 'ขอบเขตเชิงพื้นที่ (Extraterritorial Scope — มาตรา 5)',
+            content: 'กฎหมาย PDPA ไทยมีผลบังคับใช้ข้ามพรมแดนใน 2 กรณี:',
+            table: {
+              headers: ['ที่ตั้งของผู้ควบคุม/ผู้ประมวลผล', 'เงื่อนไขการบังคับใช้กฎหมาย PDPA ไทย'],
+              rows: [
+                ['อยู่ในประเทศไทย', 'บังคับใช้ทุกกรณี ไม่ว่าจะเก็บข้อมูลที่ไหนหรือของใครก็ตาม'],
+                ['อยู่ต่างประเทศ (แต่เจ้าของข้อมูลอยู่ในไทย)', 'บังคับใช้เมื่อมีกิจกรรม 2 ลักษณะ: (ก) เสนอสินค้าหรือบริการแก่เจ้าของข้อมูลในไทย หรือ (ข) เฝ้าติดตามพฤติกรรม (Monitoring) ของเจ้าของข้อมูลในไทย']
+              ]
+            }
+          },
+          {
+            heading: 'ข้อมูลที่เก็บรวบรวมไว้ก่อนกฎหมายบังคับใช้ (1 มิถุนายน 2565)',
+            content: 'สำหรับฐานข้อมูลลูกค้าหรือพนักงานที่มีอยู่เดิมก่อนวันที่ 1 มิ.ย. 2565 กฎหมายผ่อนปรนให้เก็บและใช้ต่อได้โดยไม่ต้องขอความยินยอมใหม่ แต่มีเงื่อนไข 4 ข้อ:',
+            bullets: [
+              'ต้องใช้ตาม "วัตถุประสงค์เดิม" เท่านั้น หากจะนำไปใช้วัตถุประสงค์ใหม่ต้องขอความยินยอมหรือมีฐานใหม่',
+              'การยกเว้นไม่ครอบคลุมการเปิดเผย โอน หรือส่งต่อให้ผู้อื่น (หากจะส่งต่อต้องมีฐานรองรับ)',
+              'ต้องจัดให้มีและประชาสัมพันธ์ "ช่องทางการยกเลิกความยินยอม" ให้เจ้าของข้อมูลทราบได้ง่าย',
+              'ต้องบันทึกไว้ใน ROPA และมีมาตรการรักษาความมั่นคงปลอดภัยเช่นเดิม'
+            ]
+          }
+        ],
+        warnings: [
+          'การทำรายงานผลกระทบสิ่งแวดล้อม (EIA) ไม่ใช่กิจการสื่อมวลชน จึงไม่ได้รับยกเว้นตาม ม.4 แต่สามารถอ้างฐานประโยชน์สาธารณะได้',
+          'งานธุรการของหน่วยงานยุติธรรมหรือการสอบสวนทางวินัยที่ไม่ใช่คดีอาญา ไม่ได้รับยกเว้นตาม ม.4(5)'
+        ],
+        slides: [
+          { title: 'PDPA ไม่ใช้กับใคร? (มาตรา 4)', subtitle: 'ข้อยกเว้น 6 กลุ่มหลัก', points: ['ส่วนตัวและครอบครัวโดยแท้จริง', 'หน่วยงานรัฐด้านความมั่นคง / นิติบัญญัติ', 'สื่อมวลชน ศิลปกรรม วรรณกรรม (ตามจริยธรรมวิชาชีพ)', 'ศาล & กระบวนการยุติธรรมอาญา / เครดิตบูโร'] },
+          { title: 'ขอบเขตเชิงพื้นที่ (มาตรา 5)', subtitle: 'บังคับใช้ถึงแพลตฟอร์มต่างประเทศ', points: ['องค์กรอยู่ไทย: บังคับใช้ทุกกรณี', 'องค์กรอยู่ต่างประเทศ: บังคับใช้เมื่อเสนอสินค้า/บริการ หรือเฝ้าติดตามพฤติกรรมคนที่อยู่ในไทย'] },
+          { title: 'ข้อมูลเก่าก่อน 1 มิ.ย. 2565', subtitle: 'บทเฉพาะกาล มาตรา 95', points: ['เก็บและใช้ต่อได้ตาม "วัตถุประสงค์เดิม"', 'ห้ามเปิดเผย/ส่งต่อโดยไม่มีฐาน', 'ต้องประชาสัมพันธ์ช่องทางยกเลิกความยินยอม'] }
+        ],
+        videoType: 'narrator',
+        videoUrl: '',
+        uploadedSlides: [],
+        relatedCaseIds: ['p-oia', 'p-eia', 'p-nacc']
+      },
+      {
+        id: 'm4',
+        code: 'โมดูล 4',
+        title: 'บทบาทหน้าที่ ROPA, DPO และ DPIA',
+        shortTitle: 'บทบาท ROPA, DPO & DPIA',
+        category: 'กฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)',
+        readTime: '9 นาที',
+        color: '#7C3AED',
+        legalArticles: ['มาตรา 37 (หน้าที่ Controller)', 'มาตรา 39 (ROPA)', 'มาตรา 40 (DPA)', 'มาตรา 41-42 (DPO)'],
+        summary: 'แยกบทบาทให้ชัดระหว่าง ผู้ควบคุมข้อมูล (Controller ผู้ตัดสินใจ), ผู้ประมวลผล (Processor ผู้รับจ้างทำตามคำสั่ง ต้องมีสัญญา DPA) และพนักงานลูกจ้าง องค์กรต้องทำ Data Discovery เพื่อจัดทำตาราง ROPA (ม.39), แต่งตั้ง DPO หากเก็บข้อมูลจำนวนมาก (>=100,000 รายการ) และทำ DPIA 8 ขั้นตอนสำหรับกิจกรรมความเสี่ยงสูง',
+        sections: [
+          {
+            heading: 'บทบาทหน้าที่: Controller vs Processor vs พนักงาน',
+            content: 'การระบุสถานะให้ถูกต้องเป็นจุดเริ่มต้นของการทำสัญญาและความรับผิดตามกฎหมาย:',
+            table: {
+              headers: ['บทบาท', 'ลักษณะและตัวอย่าง', 'หน้าที่สำคัญตามกฎหมาย'],
+              rows: [
+                ['ผู้ควบคุมข้อมูล (Data Controller)', 'มีอำนาจตัดสินใจเกี่ยวกับการรวบรวม ใช้ เปิดเผย เช่น บริษัท ห้าง ร้าน เจ้าของเพจ นิติบุคคลอาคารชุด', 'รักษาความปลอดภัย, แจ้ง Privacy Notice, บันทึก ROPA, ลบเมื่อหมดจำเป็น, แจ้งเหตุละเมิด สคส. ภายใน 72 ชม.'],
+                ['ผู้ประมวลผล (Data Processor)', 'Outsource ที่ทำงานตามคำสั่ง เช่น บริษัทรับทำบัญชี ร้านทำนามบัตร บริษัทบริหารคอนโด ผู้ดูแลเพจ', 'ทำตามคำสั่ง Controller เท่านั้น, รักษาความปลอดภัย, ทำ ROPA, แจ้งเหตุละเมิดให้ Controller ทราบ, ต้องทำสัญญา DPA'],
+                ['พนักงาน / ลูกจ้าง', 'บุคลากรที่ปฏิบัติงานภายในองค์กร', 'ไม่ใช่ทั้ง Controller และ Processor แต่ต้องปฏิบัติตามนโยบายและข้อบังคับขององค์กร']
+              ]
+            }
+          },
+          {
+            heading: 'Data Discovery 5 ขั้นตอน สู่การทำ ROPA (มาตรา 39)',
+            content: 'ROPA (Record of Processing Activities) คือทะเบียนบันทึกรายการกิจกรรมข้อมูลส่วนบุคคล กฎหมายกำหนดให้มีรายการอย่างน้อยตาม ม.39 (มีเกินได้ แต่อย่าขาด) โดยเริ่มจาก Data Discovery 5 ขั้นตอน:',
+            steps: [
+              '1. ดูผังองค์กรว่ามีกี่ฝ่าย กี่แผนก กี่สาขา',
+              '2. สำรวจว่าในแต่ละฝ่าย/แผนก มีงาน (Function) อะไรบ้าง',
+              '3. ไล่ดูทีละงานว่ามีขั้นตอนการทำงาน (Work Flow) อย่างไร',
+              '4. ระบุว่าแต่ละขั้นตอนมีเอกสารหรือไฟล์อิเล็กทรอนิกส์อะไรบ้าง',
+              '5. แกะดูในเอกสารแต่ละฉบับว่ามีข้อมูลส่วนบุคคลอะไรอยู่บ้าง แล้วนำไปลงตาราง ROPA พร้อมระบุวัตถุประสงค์ ฐานกฎหมาย ระยะเวลาเก็บ และมาตรการความปลอดภัย'
+            ],
+            bullets: [
+              'ข้อยกเว้น ROPA: กิจการขนาดเล็ก (SMEs, วิสาหกิจชุมชน, สหกรณ์, มูลนิธิ/สมาคม/องค์กรไม่แสวงหากำไร เช่น นิติบุคคลคอนโด, กิจการครัวเรือน) ได้รับยกเว้นไม่ต้องทำ ROPA เว้นแต่เป็นกิจการที่มีความเสี่ยงสูงหรือเก็บข้อมูลอ่อนไหวเป็นประจำ (แต่อย่างไรก็ตาม แนะนำให้ทำเพราะช่วยจัดทำ Privacy Notice ได้ง่ายขึ้น)'
+            ]
+          },
+          {
+            heading: 'เจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล (DPO — มาตรา 41-42)',
+            content: 'องค์กรต้องแต่งตั้ง DPO เมื่อเป็นหน่วยงานรัฐ หรือมีกิจกรรมหลักที่ต้องตรวจสอบข้อมูลอย่างสม่ำเสมอ หรือมีข้อมูลส่วนบุคคลจำนวนมาก (เช่น ตั้งแต่ 100,000 รายการขึ้นไป) หรือกิจกรรมหลักเกี่ยวกับข้อมูลอ่อนไหว',
+            bullets: [
+              'หน้าที่ DPO 4 ประการ (ม.42): ให้คำแนะนำ, ตรวจสอบการดำเนินงาน (Audit), ประสานงานกับ สคส., และรักษาความลับ',
+              'การคุ้มครอง DPO: จะเป็นคนในองค์กร (ต้องไม่มีผลประโยชน์ทับซ้อน) หรือจ้างคนนอก (Outsource) ก็ได้ และห้ามเลิกจ้าง DPO ด้วยเหตุที่ปฏิบัติหน้าที่ตาม พ.ร.บ. นี้'
+            ]
+          },
+          {
+            heading: 'การประเมินผลกระทบ (DPIA — 8 ขั้นตอน)',
+            content: 'จำเป็นต้องทำเมื่อมีการประมวลผลที่มีความเสี่ยงสูง (ตามแนวทาง GDPR Art.35) เช่น การทำ Scoring/Profiling, การตัดสินใจอัตโนมัติ (AI), การติดตามอย่างเป็นระบบ (CCTV อัจฉริยะ), ข้อมูลอ่อนไหวจำนวนมาก หรือข้อมูลกลุ่มเปราะบาง (เด็ก ผู้ป่วย ลูกจ้าง)',
+            steps: [
+              'ขั้นตอนที่ 1: ระบุความจำเป็นในการทำ DPIA (Identification)',
+              'ขั้นตอนที่ 2: อธิบายสภาพ ขอบเขต บริบท และวัตถุประสงค์ (Description)',
+              'ขั้นตอนที่ 3: ปรึกษาหารือผู้เกี่ยวข้องและ DPO (Consultation)',
+              'ขั้นตอนที่ 4: พิจารณาความจำเป็นและความได้สัดส่วน (Necessity & Proportionality)',
+              'ขั้นตอนที่ 5: ประเมินความเสี่ยง โอกาสเกิด และความร้ายแรง (Risk Assessment)',
+              'ขั้นตอนที่ 6: กำหนดมาตรการลดความเสี่ยง (Mitigating Measures)',
+              'ขั้นตอนที่ 7: บันทึกเอกสารและแผนงานให้ผู้มีอำนาจอนุมัติ (Documentation & Planning)',
+              'ขั้นตอนที่ 8: ติดตามตรวจสอบและทบทวนอย่างสม่ำเสมอ (Monitoring & Review)'
+            ]
+          }
+        ],
+        warnings: [
+          'ก่อนจ้าง Vendor/Outsource ที่ต้องส่งข้อมูลส่วนบุคคลให้ ต้องตรวจสอบมาตรการ PDPA และทำสัญญา DPA (Data Processing Agreement) ทุกครั้ง',
+          'การเขียนวัตถุประสงค์และเลือก "ฐาน" ในตาราง ROPA ผิด จะส่งผลกระทบต่อเนื่องไปถึงการขอความยินยอมและ Privacy Notice'
+        ],
+        slides: [
+          { title: 'Controller vs Processor vs พนักงาน', subtitle: 'ใครมีหน้าที่อะไรตาม PDPA', points: ['Controller: มีอำนาจตัดสินใจ (บริษัท นิติบุคคล)', 'Processor: รับจ้างทำตามคำสั่ง (ต้องมีสัญญา DPA กำกับ)', 'พนักงาน/ลูกจ้าง: ไม่ใช่ทั้งคู่ แต่ต้องทำตามระเบียบองค์กร'] },
+          { title: 'Data Discovery -> ROPA (ม.39)', subtitle: 'หัวใจของการจัดการข้อมูลในองค์กร', points: ['ไล่จาก ผังองค์กร -> งาน -> Workflow -> เอกสาร -> ข้อมูลส่วนบุคคล', 'SMEs และองค์กรไม่แสวงหากำไรได้รับยกเว้น ROPA (ถ้าไม่เสี่ยงสูง)', 'ควรทำ ROPA เพราะจะดึงข้อมูลไปเขียน Privacy Notice ได้ตรงเป๊ะ'] },
+          { title: 'DPO (ม.41-42) & DPIA 8 ขั้นตอน', subtitle: 'กลไกกำกับดูแลและประเมินความเสี่ยง', points: ['DPO: ให้คำแนะนำ ตรวจสอบ ประสาน สคส. รักษาความลับ (เกณฑ์ >=100,000 รายการ)', 'DPIA: ทำเมื่อเสี่ยงสูง เช่น ใช้ AI ตัดสินใจ, Profiling, ข้อมูลผู้ป่วย/เด็กจำนวนมาก'] }
+        ],
+        videoType: 'narrator',
+        videoUrl: '',
+        uploadedSlides: [],
+        relatedCaseIds: ['c-sg-2019', 'c-budapest-2021', 'p-condo-proc', 'p-condo-ropa', 't-ropa']
+      },
+      {
+        id: 'm5',
+        code: 'โมดูล 5',
+        title: 'ความโปร่งใส Privacy Notice และหลักจำกัดวัตถุประสงค์',
+        shortTitle: 'Privacy Notice & วัตถุประสงค์',
+        category: 'กฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)',
+        readTime: '6 นาที',
+        color: '#D97706',
+        legalArticles: ['มาตรา 21 (จำกัดวัตถุประสงค์)', 'มาตรา 23 (Privacy Notice)', 'มาตรา 25 (แหล่งอื่น 30 วัน)'],
+        summary: 'ความโปร่งใสเริ่มจากการแจ้ง Privacy Notice ก่อนหรือขณะรวบรวมข้อมูล (ม.23) เพื่อให้เจ้าของข้อมูลรู้ว่าเก็บไปทำอะไร นานเท่าใด ส่งต่อใคร และมีสิทธิอะไรบ้าง ภายใต้หลัก "ขอแค่ไหน ใช้แค่นั้น" วัตถุประสงค์ต้องเจาะจง ชัดแจ้ง และชอบด้วยกฎหมาย หากนำไปใช้ผิดวัตถุประสงค์มีโทษปรับทางปกครองสูงสุด 3 ล้านบาท',
+        sections: [
+          {
+            heading: 'Privacy Notice vs Privacy Policy ต่างกันอย่างไร?',
+            content: 'หลายคนมักสับสนระหว่างเอกสาร 2 ฉบับนี้ ซึ่งมีกลุ่มเป้าหมายและผลทางกฎหมายต่างกันชัดเจน:',
+            table: {
+              headers: ['ประเด็นเปรียบเทียบ', 'Privacy Notice (ประกาศความเป็นส่วนตัว)', 'Privacy Policy (นโยบายคุ้มครองข้อมูลฯ)'],
+              rows: [
+                ['กลุ่มเป้าหมาย', 'เจ้าของข้อมูลส่วนบุคคล (ทั้งคนนอก เช่น ลูกค้า และคนใน เช่น พนักงาน)', 'บุคลากร พนักงาน และลูกจ้างภายในองค์กร'],
+                ['วัตถุประสงค์', 'แจ้งเพื่อความโปร่งใส (เก็บอะไร ไปทำอะไร นานเท่าไร มีสิทธิอะไร)', 'เป็นแนวปฏิบัติและข้อวินัยในการทำงานตามกฎหมายแรงงาน'],
+                ['การบังคับตามกฎหมาย', 'กฎหมายบังคับต้องแจ้ง (มาตรา 23)', 'กฎหมายไม่ได้บังคับตรงๆ แต่ควรทำเพื่อกำกับดูแลพนักงาน']
+              ]
+            }
+          },
+          {
+            heading: 'หลักการแจ้ง Privacy Notice (ม.23) และกรณีเก็บจากแหล่งอื่น (ม.25)',
+            content: 'ต้องแจ้ง "ก่อน" หรือ "ขณะ" เก็บรวบรวมข้อมูล โดยแจ้งให้พร้อมอ่านได้ (เช่น ติดป้าย QR Code, แนบในแบบฟอร์ม, หน้าเว็บ) ไม่จำเป็นต้องบังคับเซ็นรับทราบเสมอไป โดยต้องระบุ 7 รายการสำคัญ:',
+            bullets: [
+              '1. วัตถุประสงค์ในการรวบรวม ใช้ หรือเปิดเผย',
+              '2. ความจำเป็นต้องให้ข้อมูลเพื่อปฏิบัติตามกฎหมายหรือสัญญา และผลกระทบหากไม่ให้ข้อมูล',
+              '3. ข้อมูลส่วนบุคคลที่รวบรวม และระยะเวลาในการจัดเก็บ',
+              '4. ประเภทบุคคลหรือหน่วยงานที่อาจมีการเปิดเผยข้อมูลให้ทราบ',
+              '5. ข้อมูลสถานที่และช่องทางติดต่อของผู้ควบคุมข้อมูล ตัวแทน หรือ DPO',
+              '6. สิทธิของเจ้าของข้อมูลส่วนบุคคลตามกฎหมาย',
+              'กรณีได้ข้อมูลจาก "แหล่งอื่น" (ไม่ใช่เจ้าของข้อมูลโดยตรง เช่น เว็บจัดหางาน): ต้องแจ้งเจ้าของข้อมูลทราบโดยไม่ชักช้าภายใน 30 วัน นับแต่วันที่รวบรวม (ม.25) เว้นแต่เจ้าของข้อมูลทราบอยู่แล้วหรือมีเหตุยกเว้น'
+            ]
+          },
+          {
+            heading: 'หลักจำกัดวัตถุประสงค์ (Purpose Limitation — ขอแค่ไหน ใช้แค่นั้น)',
+            content: 'วัตถุประสงค์คือ "ประโยชน์สุดท้าย" ที่จะนำข้อมูลไปใช้ การเขียนวัตถุประสงค์ที่ดีต้องมี 3 คุณสมบัติ คือ 1) เจาะจง (ห้ามเขียนกว้างๆ เช่น เพื่อเป็นฐานข้อมูล หรือเพื่อประโยชน์ต่างๆ) 2) ชัดแจ้ง และ 3) ชอบด้วยกฎหมาย',
+            bullets: [
+              'ตัวอย่างการเขียนที่ดี: "เพื่อพิจารณาคัดเลือกบุคคลเข้าทำงาน", "เพื่อออกใบกำกับภาษีและจัดส่งสินค้า", "เพื่อเป็นฐานข้อมูลในการรักษาชีวิต สุขภาพ หรือความปลอดภัยของพนักงาน"',
+              'หากต้องการนำข้อมูลไปใช้เพื่อวัตถุประสงค์ใหม่ที่ต่างจากเดิม ต้องแจ้งวัตถุประสงค์ใหม่และขอความยินยอมก่อน มิฉะนั้นมีโทษปรับทางปกครองสูงสุด 3 ล้านบาท'
+            ]
+          }
+        ],
+        warnings: [
+          'ป้ายแจ้งเตือนกล้อง CCTV พร้อม QR Code ห้ามติดไว้สูงเกินไปจนประชาชนไม่สามารถสแกนอ่าน Privacy Notice ได้',
+          'ห้ามเขียนวัตถุประสงค์เผื่อครอบจักรวาล (เช่น ออกใบเสร็จและเสนอขายสินค้ามัดรวมกัน) เพราะขัดต่อหลักสุจริตและหลักจำกัดวัตถุประสงค์'
+        ],
+        slides: [
+          { title: 'Privacy Notice vs Privacy Policy', subtitle: 'แยกให้ชัดระหว่างแจ้งลูกค้า vs กำกับพนักงาน', points: ['Privacy Notice (ม.23): แจ้งเจ้าของข้อมูลก่อน/ขณะเก็บ (กฎหมายบังคับ)', 'Privacy Policy: นโยบายและข้อวินัยกำกับพนักงานภายในองค์กร', 'การแจ้งแค่ทำให้พร้อมอ่านได้ (QR Code / หน้าเว็บ / แบบฟอร์ม)'] },
+          { title: 'ขอแค่ไหน ใช้แค่นั้น', subtitle: 'หลักจำกัดวัตถุประสงค์ (Purpose Limitation)', points: ['วัตถุประสงค์ = ประโยชน์สุดท้าย ต้อง เจาะจง + ชัดแจ้ง + ชอบด้วยกฎหมาย', 'ห้ามเขียนกว้างๆ ว่า "เพื่อเป็นฐานข้อมูล" หรือ "เพื่อใช้ประโยชน์ต่างๆ"', 'ใช้นอกวัตถุประสงค์เดิมโดยไม่แจ้ง/ขอใหม่ ปรับทางปกครองสูงสุด 3 ล้านบาท'] },
+          { title: 'การได้ข้อมูลจากแหล่งอื่น (ม.25)', subtitle: 'Other Source Rule', points: ['ต้องแจ้งเจ้าของข้อมูลทราบภายใน 30 วัน นับแต่วันรวบรวม', 'ต้องขอความยินยอม เว้นแต่จะอ้างฐานอื่นตาม ม.24 หรือ ม.26 ได้', 'ตัวอย่าง: ได้ประวัติผู้สมัครจากเว็บจัดหางาน ต้องแจ้งในการติดต่อครั้งแรก'] }
+        ],
+        videoType: 'narrator',
+        videoUrl: '',
+        uploadedSlides: [],
+        relatedCaseIds: ['p-coop-elec']
+      },
+      {
+        id: 'm6',
+        code: 'โมดูล 6',
+        title: 'ฐานทางกฎหมาย (Lawful Basis) และการส่งข้อมูลต่างประเทศ',
+        shortTitle: 'ฐานกฎหมาย ม.24, ม.26 & ม.28',
+        category: 'กฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)',
+        readTime: '10 นาที',
+        color: '#0284C7',
+        legalArticles: ['มาตรา 19-20 (ความยินยอม/ผู้เยาว์)', 'มาตรา 24 (6 ฐานทั่วไป)', 'มาตรา 26 (ฐานอ่อนไหว)', 'มาตรา 28 (โอนไป ตปท.)'],
+        summary: 'ก่อนเก็บข้อมูลต้องเลือกฐานทางกฎหมายให้ถูกต้อง สำหรับข้อมูลทั่วไปมีฐานความยินยอมและอีก 6 ฐานที่ไม่ต้องขอความยินยอม (สัญญา, ระงับอันตรายต่อชีวิต, ประโยชน์สาธารณะ, ประโยชน์อันชอบธรรม LIA, วิจัย/สถิติ, ปฏิบัติตามกฎหมาย) ส่วนข้อมูลอ่อนไหวต้องขอความยินยอมโดยชัดแจ้งหรืออ้างฐานพิเศษ ม.26 และการส่งข้อมูลไปต่างประเทศต้องดูมาตรฐานปลายทางตาม ม.28',
+        sections: [
+          {
+            heading: '1. ฐานความยินยอม (Consent — ม.19) และเกณฑ์ผู้เยาว์ (ม.20)',
+            content: 'ความยินยอมต้องขอ "ก่อน" หรือ "ขณะ" รวบรวม (ขอภายหลังไม่ได้) ต้องเป็นอิสระ ไม่บังคับ/ไม่สร้างเงื่อนไขทางลบ แยกส่วนออกจากข้อความอื่นชัดเจน และต้องถอนความยินยอมได้ง่ายเช่นเดียวกับตอนขอ',
+            table: {
+              headers: ['กลุ่มอายุ / สถานะบุคคล', 'หลักเกณฑ์การขอความยินยอมตามมาตรา 20'],
+              rows: [
+                ['อายุ 20 ปีบริบูรณ์ / สมรสแล้ว / ผู้เยาว์ที่ทำธุรกิจด้วยความยินยอมผู้แทน', 'ให้ความยินยอมด้วยตนเองได้ทันที'],
+                ['ผู้เยาว์อายุ 10 – 20 ปี (ยังไม่บรรลุนิติภาวะ)', 'ทำกิจการทั่วไปต้องขอความยินยอมจาก "ผู้เยาว์ + ผู้ใช้อำนาจปกครอง" (เว้นแต่เรื่องได้สิทธิ/ทำเองเฉพาะตัว/สมแก่ฐานานุรูป ตาม ป.พ.พ. ม.22-24)'],
+                ['ผู้เยาว์อายุต่ำกว่า 10 ปี', 'ขอความยินยอมจาก "ผู้ใช้อำนาจปกครอง" เท่านั้น (ไม่ต้องขอจากเด็ก)'],
+                ['คนไร้ความสามารถ / เสมือนไร้ความสามารถ', 'ขอความยินยอมจาก "ผู้อนุบาล" / "ผู้พิทักษ์" ตามลำดับ']
+              ]
+            }
+          },
+          {
+            heading: '2. ฐานอื่นที่ไม่ต้องขอความยินยอมสำหรับข้อมูลทั่วไป (มาตรา 24)',
+            content: 'หากเข้าเงื่อนไข 6 ฐานต่อไปนี้ ไม่จำเป็นต้องขอความยินยอม (แต่ยังต้องแจ้ง Privacy Notice เสมอ):',
+            bullets: [
+              'ฐานสัญญา (ม.24(3)): จำเป็นเพื่อปฏิบัติตามสัญญาหรือคำขอก่อนทำสัญญา (เช่น ใบเสนอราคา เปิด PO ส่งมอบสินค้า ชำระเงิน) แต่ไม่รวมการนำข้อมูลไปขายของใหม่หรือทำ Marketing Profiling',
+              'ฐานป้องกัน/ระงับอันตรายต่อชีวิต ร่างกาย สุขภาพ (ม.24(2)): ใช้เฉพาะกรณีฉุกเฉินคอขาดบาดตาย เช่น ผู้ป่วยหมดสติ โรงพยาบาลขอประวัติการแพ้ยาจาก HR บริษัท',
+              'ฐานภารกิจเพื่อประโยชน์สาธารณะ/อำนาจรัฐ (ม.24(4)): รัฐมอบหมายให้ทำบริการสาธารณะ เช่น มหาวิทยาลัยจัดการเรียนการสอน โรงพยาบาลรัฐ',
+              'ฐานประโยชน์อันชอบธรรม (Legitimate Interest — ม.24(5)): ต้องชั่งน้ำหนัก (LIA) ให้ประโยชน์ขององค์กรมากกว่าสิทธิขั้นพื้นฐานของเจ้าของข้อมูล และคำนึงถึงความคาดหมาย เช่น การติดกล้อง CCTV รักษาความปลอดภัย (ห้ามติดในห้องน้ำ), การเก็บข้อมูลผู้ประสานงาน PO, การสืบภูมิลำเนาทวงหนี้/ฟ้องคดี, Functional & Security Cookies (ส่วน Analytics & Marketing Cookies ต้องขอ Consent)',
+              'ฐานเอกสารประวัติศาสตร์/จดหมายเหตุ/วิจัย/สถิติ (ม.24(1)): เพื่อประโยชน์สาธารณะหรือวิชาการ (ต้องผ่านจริยธรรมการวิจัยในมนุษย์) บริษัทเอกชนจะอ้างฐานนี้เพื่อวิจัยพัฒนาสินค้าเชิงพาณิชย์ไม่ได้',
+              'ฐานปฏิบัติตามกฎหมาย (ม.24(6)): กฎหมายสั่งให้เก็บหรือส่ง เช่น กรมสรรพากร ประกันสังคม กม.แรงงาน กม.บัญชี ประกาศนายทะเบียนสหกรณ์'
+            ]
+          },
+          {
+            heading: '3. ฐานข้อมูลอ่อนไหว (ม.26) และการส่งข้อมูลไปต่างประเทศ (ม.28)',
+            content: 'ข้อมูลอ่อนไหว (ศาสนา สุขภาพ ชีวภาพ ประวัติอาชญากรรม ฯลฯ) ห้ามเก็บเว้นแต่ขอ "ความยินยอมโดยชัดแจ้ง" (แยกแบบฟอร์มชัดเจน) หรือมีข้อยกเว้นตาม ม.26 เช่น ระงับอันตรายต่อชีวิตที่เจ้าตัวให้ยินยอมไม่ได้, การวินิจฉัยโรคทางการแพทย์, คุ้มครองแรงงาน/ประกันสังคม, ก่อตั้งสิทธิเรียกร้องตามกฎหมาย',
+            bullets: [
+              'การส่งหรือโอนข้อมูลไปต่างประเทศ (ม.28): ประเทศปลายทางต้องมีมาตรฐานการคุ้มครองข้อมูลที่เพียงพอ หรือได้รับความยินยอมโดยแจ้งให้ทราบมาตรฐานปลายทางแล้ว หรือมีฐานสัญญา/กฎหมาย/ประโยชน์สาธารณะ หรือใช้นโยบายคุ้มครองข้อมูลในเครือกิจการ (BCR) ที่ สคส. รับรอง'
+            ]
+          }
+        ],
+        warnings: [
+          'Call Center ที่บันทึกเสียงสนทนา ต้องแจ้งขอความยินยอมและวัตถุประสงค์ "ก่อน" เริ่มสนทนา จะขอหลังวางสายไม่ได้',
+          'Cookies เพื่อการวิเคราะห์ (Analytics) และโฆษณา (Marketing) ต้องขอความยินยอมก่อนและห้ามตั้งค่าเริ่มต้นเป็นยินยอมไว้ล่วงหน้า'
+        ],
+        slides: [
+          { title: 'ความยินยอม (Consent — ม.19-20)', subtitle: 'อิสระ แยกส่วน ถอนง่าย', points: ['ขอ "ก่อน" หรือ "ขณะ" เก็บข้อมูลเท่านั้น', 'ห้ามมัดมือชกหรือสร้างเงื่อนไขทางลบหากไม่ยินยอม', 'ผู้เยาว์ <10 ปี ขอผู้ปกครอง | 10-20 ปี ขอทั้งคู่ (เว้นแต่เรื่องสมแก่ฐานานุรูป)'] },
+          { title: '6 ฐานทั่วไปที่ไม่ต้องขอ Consent (ม.24)', subtitle: 'เลือกใช้ให้ตรงกับวัตถุประสงค์', points: ['1. สัญญา (ต้องจำเป็นจริง ไม่รวมขายของเพิ่ม)', '2. ระงับอันตรายต่อชีวิต | 3. ประโยชน์สาธารณะ', '4. ประโยชน์อันชอบธรรม (CCTV, ผู้ประสานงาน PO, ทวงหนี้)', '5. วิจัย/สถิติ (เพื่อสาธารณะ) | 6. ปฏิบัติตามกฎหมาย'] },
+          { title: 'Cookies & การส่งข้อมูลไปต่างประเทศ', subtitle: 'ข้อควรระวังยุคดิจิทัล', points: ['Necessary/Security Cookies: อ้างประโยชน์อันชอบธรรมได้', 'Analytics/Marketing Cookies: ต้องขอ Consent แบบไม่ติ๊กเลือกไว้ก่อน', 'ส่งข้อมูลไป ตปท. (ม.28): ปลายทางต้องมีมาตรฐานเพียงพอ หรือมีสัญญา/BCR/Consent'] }
+        ],
+        videoType: 'narrator',
+        videoUrl: '',
+        uploadedSlides: [],
+        relatedCaseIds: ['c-ie-2012', 'c-ie-2013', 'p-bank-cross', 'p-po-contact', 't-cctv', 't-consent']
+      },
+      {
+        id: 'm7',
+        code: 'โมดูล 7',
+        title: 'หลักความจำเป็น (Data Minimization) และสิทธิเจ้าของข้อมูล',
+        shortTitle: 'หลักความจำเป็น & สิทธิเจ้าของข้อมูล',
+        category: 'กฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)',
+        readTime: '6 นาที',
+        color: '#0D9488',
+        legalArticles: ['มาตรา 22 (หลักความจำเป็น)', 'มาตรา 19 ว.5, 30-36 (สิทธิเจ้าของข้อมูล)'],
+        summary: 'มาตรา 22 กำหนดให้เก็บข้อมูลเท่าที่จำเป็นภายใต้วัตถุประสงค์อันชอบด้วยกฎหมาย หากไม่มีข้อมูลนั้นก็ยังทำงานได้หรือมีทางเลือกอื่น แปลว่าไม่จำเป็น (เช่น การเก็บศาสนาในใบสมัครงาน) พร้อมทั้งต้องมีช่องทางและแบบฟอร์มรองรับการใช้สิทธิของเจ้าของข้อมูลทั้ง 8 ประการ และตอบสนองภายใน 30 วัน',
+        sections: [
+          {
+            heading: 'หลักความจำเป็น (Data Minimization — มาตรา 22)',
+            content: 'ใน พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล มีคำว่า "จำเป็น" ปรากฏอยู่ถึง 25 คำ โดยหลักการทดสอบความจำเป็นคือให้ตั้งคำถาม 3 ข้อ: "ไม่เก็บได้หรือไม่?", "ถ้าไม่เก็บจะทำงานตามวัตถุประสงค์ได้หรือไม่?", และ "มีทางเลือกอื่นที่กระทบสิทธิน้อยกว่าไหม?"',
+            bullets: [
+              'กรณีศึกษาใบสมัครงาน: วัตถุประสงค์คือคัดเลือกคนเข้าทำงาน ข้อมูลอย่าง เชื้อชาติ ศาสนา หมู่โลหิต หรือพรรคการเมืองที่ชื่นชอบ ถือว่าเกินความจำเป็น',
+              'ข้อโต้แย้งว่า "ต้องเก็บศาสนาเพื่อจัดอาหารงานเลี้ยง" ฟังไม่ขึ้น เพราะมีทางเลือกอื่นคือส่งแบบสอบถามอาหารที่แพ้หรือไม่รับประทานผ่าน Google Forms ก่อนจัดงาน',
+              'สำเนาบัตรประชาชนที่ใช้แนบเอกสาร ควรขีดฆ่า/เซ็นเซอร์ข้อมูลอ่อนไหวที่ไม่จำเป็น เช่น ศาสนา และหมู่โลหิต ออกก่อนส่งมอบ'
+            ]
+          },
+          {
+            heading: 'สิทธิของเจ้าของข้อมูลส่วนบุคคล (Data Subject Rights)',
+            content: 'องค์กรต้องเตรียมแบบฟอร์มคำขอใช้สิทธิ (DSAR Form) และดำเนินการตอบสนองโดยเร็ว (ภายใน 30 วัน) โดยสิทธิสำคัญประกอบด้วย:',
+            table: {
+              headers: ['สิทธิของเจ้าของข้อมูล', 'มาตรา', 'คำอธิบายสั้น'],
+              rows: [
+                ['สิทธิถอนความยินยอม', 'ม.19 ว.5', 'ถอนเมื่อใดก็ได้ ต้องง่ายเหมือนตอนขอ และไม่กระทบการประมวลผลที่ทำไปแล้วโดยชอบ'],
+                ['สิทธิขอเข้าถึงและรับสำเนา', 'ม.30', 'ขอรับสำเนาข้อมูลของตน และขอให้เปิดเผยที่มาของข้อมูลที่ตนไม่ได้ให้ความยินยอม'],
+                ['สิทธิขอโอนย้ายข้อมูล', 'ม.31', 'ขอรับข้อมูลในรูปแบบที่เครื่องอ่านได้อัตโนมัติ หรือให้ส่งต่อไปยังผู้ควบคุมรายอื่น'],
+                ['สิทธิคัดค้าน', 'ม.32', 'คัดค้านการเก็บ/ใช้/เปิดเผย โดยเฉพาะเพื่อการตลาดแบบตรง (Direct Marketing)'],
+                ['สิทธิขอให้ลบ/ทำลาย/นิรนาม', 'ม.33', 'Right to be Forgotten เมื่อหมดความจำเป็น ถอนความยินยอม หรือเก็บโดยมิชอบ'],
+                ['สิทธิขอให้ระงับการใช้', 'ม.34', 'ขอให้หยุดใช้ข้อมูลชั่วคราวระหว่างตรวจสอบความถูกต้องหรือรอการลบ'],
+                ['สิทธิขอแก้ไขให้ถูกต้อง', 'ม.35-36', 'ขอให้ปรับปรุงข้อมูลให้ถูกต้อง เป็นปัจจุบัน สมบูรณ์ และไม่เข้าใจผิด'],
+                ['สิทธิร้องเรียน', 'ม.73', 'ร้องเรียนต่อคณะกรรมการผู้เชี่ยวชาญ (สคส.) เมื่อมีการฝ่าฝืนกฎหมาย']
+              ]
+            }
+          }
+        ],
+        warnings: [
+          'หากผู้ควบคุมข้อมูลปฏิเสธคำขอใช้สิทธิของเจ้าของข้อมูล (ตามเหตุที่กฎหมายอนุญาต เช่น ขัดคำสั่งศาลหรือกระทบสิทธิผู้อื่น) ต้องบันทึกการปฏิเสธพร้อมเหตุผลไว้ใน ROPA เสมอ',
+          'การเก็บข้อมูลเกินระยะเวลาที่จำเป็น เช่น ไม่ลบประวัติการเดินทางของลูกค้าที่เกินกำหนด ถือเป็นการละเมิดกฎหมาย (คดีแท็กซี่เดนมาร์ก 2019)'
+        ],
+        slides: [
+          { title: 'หลักความจำเป็น (มาตรา 22)', subtitle: 'มีมากเสี่ยงมาก มีนานเสี่ยงนาน', points: ['ตั้งคำถาม: ถ้าไม่เก็บ ทำงานได้ไหม? มีทางเลือกอื่นไหม?', 'วิเคราะห์ใบสมัครงาน: ตัด เชื้อชาติ ศาสนา หมู่โลหิต ออก', 'ขีดฆ่าข้อมูลศาสนา/หมู่โลหิต บนสำเนาบัตรประชาชน'] },
+          { title: 'สิทธิของเจ้าของข้อมูล (8 สิทธิ)', subtitle: 'ต้องตอบสนองภายใน 30 วัน', points: ['ถอนความยินยอม | เข้าถึง/ขอสำเนา | โอนย้ายข้อมูล', 'คัดค้าน (เฉพาะตลาดตรงคัดค้านได้ทันที) | ลบ/ทำลาย', 'ระงับการใช้ | แก้ไขให้ถูกต้อง | ร้องเรียน สคส.'] },
+          { title: 'บทเรียนจากคดีต่างประเทศ', subtitle: 'เก็บเกินจำเป็นและไม่ลบข้อมูล', points: ['คดีมาเลเซีย: ฟอร์มจับฉลากเก็บข้อมูลอายุและรถเกินจำเป็น', 'คดีเดนมาร์ก 2019: แท็กซี่ไม่ลบข้อมูล 8.8 ล้านทริป ปรับ 1.2 ล้าน DKK', 'คดีฮ่องกง 2547: โรงพยาบาลตอบคำขอเข้าถึงข้อมูลล่าช้า 40 วัน'] }
+        ],
+        videoType: 'narrator',
+        videoUrl: '',
+        uploadedSlides: [],
+        relatedCaseIds: ['c-dk-2019', 'c-my-raffle', 'c-hk-2547', 'c-fr-2019-2']
+      },
+      {
+        id: 'm8',
+        code: 'โมดูล 8',
+        title: 'มาตรการรักษาความมั่นคงปลอดภัยและการแจ้งเหตุละเมิด',
+        shortTitle: 'Security & แจ้งเหตุละเมิด 72 ชม.',
+        category: 'กฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)',
+        readTime: '7 นาที',
+        color: '#4F46E5',
+        legalArticles: ['มาตรา 37(1) & (4)', 'ประกาศ สคส. 2565 (มาตรการความปลอดภัย)'],
+        summary: 'การรักษาความมั่นคงปลอดภัยต้องธำรงไว้ซึ่งหลัก CIA (ความลับ ความถูกต้อง พร้อมใช้งาน) ครอบคลุมทั้ง 3 ด้าน คือ ด้านบริหารจัดการ ด้านกายภาพ และด้านเทคนิค (ประกาศ สคส. 2565) หากเกิดเหตุข้อมูลรั่วไหลที่มีความเสี่ยงต้องแจ้ง สคส. ภายใน 72 ชั่วโมง และหากเสี่ยงสูงต้องแจ้งเจ้าของข้อมูลด้วย',
+        sections: [
+          {
+            heading: 'หลัก CIA Triad และมาตรการรักษาความมั่นคงปลอดภัย 3 ด้าน',
+            content: 'ตามประกาศคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2565 ความมั่นคงปลอดภัยหมายถึงการธำรงไว้ซึ่ง ความลับ (Confidentiality), ความถูกต้องครบถ้วน (Integrity) และสภาพพร้อมใช้งาน (Availability) โดยต้องจัดให้มีมาตรการ 3 ด้าน:',
+            table: {
+              headers: ['ด้านของมาตรการ', 'เป้าหมาย', 'ตัวอย่างแนวปฏิบัติในองค์กร'],
+              rows: [
+                ['ด้านบริหารจัดการ (Administrative)', 'กำกับหรือเปลี่ยนแปลงพฤติกรรมของคน', 'จัดทำ Privacy Policy, ระเบียบไอที, สัญญารักษาความลับ (NDA), อบรมสร้างความตระหนักรู้, กำหนดสิทธิเข้าถึง (Least Privilege), มาตรการทางวินัย'],
+                ['ด้านกายภาพ (Physical)', 'ควบคุมพื้นที่และอุปกรณ์จัดเก็บ', 'ตู้เก็บเอกสารที่มีกุญแจล็อกแข็งแรง, ห้องเก็บข้อมูลจำกัดสิทธิเข้าออก (บัตรผ่าน/ลงทะเบียน), กล้อง CCTV, โต๊ะทำงานสะอาด (Clear Desk)'],
+                ['ด้านเทคนิค (Technical)', 'ควบคุมฮาร์ดแวร์และซอฟต์แวร์', 'Firewall, Antivirus, การเข้ารหัสข้อมูล (Encryption), รหัสผ่านหลายชั้น (MFA), Audit Trail ตรวจสอบย้อนหลัง, สำรองข้อมูล (Backup) ป้องกัน Ransomware']
+              ]
+            }
+          },
+          {
+            heading: 'การแจ้งเหตุละเมิดข้อมูลส่วนบุคคล (Data Breach — ม.37(4))',
+            content: 'เมื่อเกิดเหตุข้อมูลสูญหาย เข้าถึง ใช้ เปลี่ยนแปลง หรือเปิดเผยโดยมิชอบ ต้องประเมินความเสี่ยงและดำเนินการดังนี้:',
+            bullets: [
+              'กรณีไม่มีความเสี่ยงที่จะกระทบสิทธิเสรีภาพของบุคคล: ไม่ต้องแจ้ง สคส. (แต่ควรบันทึกไว้เป็นหลักฐานภายใน)',
+              'กรณีมีความเสี่ยง: ต้องแจ้งเหตุละเมิดแก่ สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) โดยไม่ชักช้าภายใน 72 ชั่วโมง นับแต่ทราบเหตุ',
+              'กรณีมีความเสี่ยงสูงที่จะกระทบสิทธิเสรีภาพ: ต้องแจ้งทั้ง สคส. (ภายใน 72 ชม.) และแจ้งเจ้าของข้อมูลส่วนบุคคลพร้อมแนวทางเยียวยาโดยไม่ชักช้า'
+            ]
+          },
+          {
+            heading: 'แนวปฏิบัติ 11 ข้อป้องกันข้อมูลรั่วไหลจากคนในองค์กร',
+            content: 'สถิติชี้ว่าข้อมูลรั่วไหลส่วนใหญ่เกิดจากคนในองค์กร (การแฮ็กภายนอกมีเพียงราว 10%) พนักงานและองค์กรจึงควรยึดแนวปฏิบัติ:',
+            bullets: [
+              'ห้ามนำเอกสารที่มีข้อมูลส่วนบุคคลไปขายเป็นกระดาษรีไซเคิลหรือทำถุงขนม (กรณีนำใบประวัติผู้ป่วยไปทำถุงกล้วยแขกถือว่าผิด PDPA และอาจถูกเลิกจ้างโดยไม่จ่ายค่าชดเชย)',
+              'โต๊ะทำงานและหน้าจอ Desktop ต้องเคลียร์ (Clear Desk / Clear Screen) ไม่หันหน้าจอคอมพิวเตอร์ให้บุคคลภายนอกเห็นง่าย',
+              'จำกัดการปริ้นท์เอกสารเป็นฮาร์ดก๊อปปี้ และทำลายเอกสารด้วยเครื่องย่อยหรือลบข้อมูลอิเล็กทรอนิกส์ให้กู้คืนไม่ได้เมื่อครบกำหนด',
+              'ห้ามใช้ซอฟต์แวร์เถื่อนหรือต่อพ่วงอุปกรณ์ภายนอกที่ไม่ผ่านการตรวจสอบ เพื่อป้องกัน Ransomware'
+            ]
+          }
+        ],
+        warnings: [
+          'การส่งไฟล์รายชื่อผู้ป่วยหรือข้อมูลอ่อนไหวผ่านอีเมลหรือไลน์โดยไม่เข้ารหัส ถือว่าขาดมาตรการป้องกัน (คดีบูดาเปสต์ 2021)',
+          'พนักงานที่จงใจละเมิดข้อมูลส่วนบุคคล (เช่น ลักข้อมูลไปขาย) หรือฝ่าฝืนระเบียบจนองค์กรเสียหายร้ายแรง อาจถูกเลิกจ้างโดยไม่จ่ายค่าชดเชย'
+        ],
+        slides: [
+          { title: 'หลัก CIA & มาตรการ 3 ด้าน', subtitle: 'ประกาศ สคส. พ.ศ. 2565', points: ['CIA: ความลับ (Confidentiality) - ถูกต้อง (Integrity) - พร้อมใช้ (Availability)', 'บริหารจัดการ: นโยบาย อบรม กำหนดสิทธิ Need-to-know', 'กายภาพ: ตู้ล็อก บัตรผ่าน Clear Desk | เทคนิค: เข้ารหัส Firewall Backup'] },
+          { title: 'การแจ้งเหตุละเมิด (Data Breach)', subtitle: 'กฎเหล็ก 72 ชั่วโมง', points: ['ไม่เสี่ยง: ไม่ต้องแจ้ง สคส.', 'มีความเสี่ยง: แจ้ง สคส. ภายใน 72 ชม. นับแต่ทราบเหตุ', 'เสี่ยงสูง: แจ้งทั้ง สคส. และแจ้งเจ้าของข้อมูลพร้อมวิธีเยียวยา'] },
+          { title: 'การทำลายข้อมูล & ความรับผิดพนักงาน', subtitle: 'บทเรียนราคาแพง', points: ['ห้ามขายกระดาษเอกสารประวัติลูกค้า/ผู้ป่วย (ต้องย่อยทำลาย)', 'ลบฮาร์ดไดรฟ์ต้องลบให้กู้คืนไม่ได้ (คดีโรงพยาบาล UK ขายบน eBay)', 'ฝ่าฝืนร้ายแรงอาจถูกเลิกจ้างโดยเป็นธรรมและไม่จ่ายค่าชดเชย'] }
+        ],
+        videoType: 'narrator',
+        videoUrl: '',
+        uploadedSlides: [],
+        relatedCaseIds: ['c-fr-2019-1', 'c-sg-2019-ransom', 'c-uk-2012', 'c-sg-2017']
+      }
+    ];
+
+    const CASES = [
+      // ---- Foreign Cases (11) ----
+      {
+        id: 'c-sg-2016', type: 'foreign', badge: '🇸🇬 สิงคโปร์ (2016)',
+        title: 'บริษัทประกันส่งข้อมูลบัญชีธนาคารลูกค้าไปให้คลินิก',
+        summary: 'บริษัทประกันชีวิตให้ลูกค้ากรอกแบบฟอร์มเรียกร้องสินไหมโดยระบุเลขบัญชีและรายละเอียดธนาคาร แต่บริษัทกลับส่งเอกสารดังกล่าวต่อไปยังคลินิกแพทย์ ซึ่งไม่เกี่ยวข้องและไม่สอดคล้องกับวัตถุประสงค์',
+        takeaway: 'การเปิดเผยข้อมูลต่อบุคคลที่สามโดยไม่สอดคล้องกับวัตถุประสงค์เดิม ถือเป็นการละเมิดข้อมูลส่วนบุคคล'
+      },
+      {
+        id: 'c-sg-2019', type: 'foreign', badge: '🇸🇬 สิงคโปร์ (2019)',
+        title: 'ผู้ประมวลผลไม่ดูแลรหัสผ่าน แต่ผู้ควบคุมข้อมูลมีสัญญา DPA',
+        summary: 'บริษัท A รับจ้างดูแลอีเมลให้บริษัทประกันภัย (ฐานะผู้ประมวลผล) แต่บริษัท A ไม่มีมาตรการทางเทคนิคดูแลรหัสผ่าน อย่างไรก็ตามบริษัทประกันภัยได้ทำสัญญา DPA กำกับให้บริษัท A รักษาความปลอดภัยไว้แล้ว',
+        takeaway: 'ผู้ควบคุมข้อมูลส่วนบุคคลไม่ต้องรับผิดเมื่อได้ทำสัญญา DPA กำกับผู้ประมวลผลไว้อย่างเหมาะสม แต่ผู้ประมวลผลไม่ปฏิบัติตามสัญญา'
+      },
+      {
+        id: 'c-hk-2005', type: 'foreign', badge: '🇭🇰 ฮ่องกง (2005)',
+        title: 'ชายแอบอ้างเป็นสามีโทรขอรีเซ็ตรหัสผ่านอินเทอร์เน็ต',
+        summary: 'ลูกค้าผู้ให้บริการอินเทอร์เน็ตร้องเรียนว่าบัญชีถูกเปลี่ยนรหัสผ่าน ผลการสอบสวนพบว่ามีชายคนหนึ่งโทรเข้ามาอ้างว่าเป็นสามีและขอรีเซ็ตรหัสผ่าน โดยพนักงานไม่ได้ตรวจสอบยืนยันตัวตนให้รัดกุม',
+        takeaway: 'องค์กรต้องมีขั้นตอนการพิสูจน์และยืนยันตัวตน (Authentication) ที่เข้มงวดก่อนเปลี่ยนแปลงหรือเปิดเผยข้อมูลทางโทรศัพท์'
+      },
+      {
+        id: 'c-hk-2008', type: 'foreign', badge: '🇭🇰 ฮ่องกง (2008)',
+        title: 'แจ้งแก้ไขที่อยู่บัตรเครดิตแล้วแต่สถาบันการเงินไม่อัปเดต',
+        summary: 'เจ้าของข้อมูลสมัครบัตรเครดิตและได้แจ้งขอแก้ไขที่อยู่ไปยังสถาบันการเงินแล้ว แต่ใบแจ้งหนี้ยังคงถูกส่งไปยังที่อยู่เดิมที่ไม่ถูกต้อง',
+        takeaway: 'ผิดหลักคุณภาพข้อมูล (มาตรา 35) ที่ต้องดูแลให้ข้อมูลถูกต้องและเป็นปัจจุบันอยู่เสมอ'
+      },
+      {
+        id: 'c-hk-2547', type: 'foreign', badge: '🇭🇰 ฮ่องกง (2547)',
+        title: 'โรงพยาบาลตอบสนองคำขอเข้าถึงข้อมูลล่าช้า 40 วัน',
+        summary: 'เจ้าของข้อมูลยื่นคำขอเข้าถึงข้อมูลและชำระค่าธรรมเนียมเรียบร้อยแล้ว แต่โรงพยาบาลเพิกเฉยไม่ตอบกลับจนเวลาล่วงเลยไปถึง 40 วัน',
+        takeaway: 'ผู้ควบคุมข้อมูลต้องตอบสนองคำขอใช้สิทธิของเจ้าของข้อมูลโดยเร็วภายในกรอบระยะเวลาที่กฎหมายกำหนด (ในไทยคือ 30 วัน)'
+      },
+      {
+        id: 'c-ie-2012', type: 'foreign', badge: '🇮🇪 ไอร์แลนด์ (2012)',
+        title: 'บ้านพักคนชราติดกล้อง CCTV ในห้องพักเกินความจำเป็น',
+        summary: 'มีการร้องเรียนว่าบ้านพักคนชราติดกล้องวงจรปิดทั่วทุกจุด รวมถึงภายในห้องพักส่วนตัว และเชื่อมต่อเข้ามือถือเจ้าของเพื่อดูระยะไกล',
+        takeaway: 'การอ้างฐานประโยชน์อันชอบธรรมเพื่อติด CCTV ต้องได้สัดส่วน ไม่รุกล้ำพื้นที่ส่วนตัวเกินความจำเป็น'
+      },
+      {
+        id: 'c-ie-2013', type: 'foreign', badge: '🇮🇪 ไอร์แลนด์ (2013)',
+        title: 'บริษัทส่งภาพจากกล้อง CCTV ให้บุคคลที่สาม',
+        summary: 'บริษัทนำภาพบันทึกจากกล้องวงจรปิดส่งต่อให้บุคคลที่สามโดยไม่มีฐานทางกฎหมายรองรับ แม้ภายหลังผู้ร้องเรียนจะรับคำขอโทษแล้วก็ตาม',
+        takeaway: 'หน่วยงานกำกับดูแลยังถือว่าเป็นการละเมิดกฎหมาย PDPA เพราะเปิดเผยข้อมูลโดยไม่มีฐานรองรับ'
+      },
+      {
+        id: 'c-fr-2019-1', type: 'foreign', badge: '🇫🇷 ฝรั่งเศส (2019)',
+        title: 'ปล่อยให้ทุกคนเข้าถึงข้อมูลได้โดยไม่ตรวจสอบสิทธิ',
+        summary: 'องค์กรอนุญาตให้เข้าถึงข้อมูลส่วนบุคคลในระบบได้โดยไม่มีการตรวจสอบสิทธิหรือกำหนดระดับการอนุญาต (Access Control) จึงถูกสั่งปรับ 400,000 บาท',
+        takeaway: 'ต้องกำหนดสิทธิการเข้าถึงข้อมูลตามหลัก Need-to-know และ Least Privilege'
+      },
+      {
+        id: 'c-fr-2019-2', type: 'foreign', badge: '🇫🇷 ฝรั่งเศส (2019)',
+        title: 'บริษัทอสังหาฯ เก็บเอกสารผู้ไม่ได้เข้าพักเกินจำเป็น',
+        summary: 'บริษัทอสังหาริมทรัพย์อัปโหลดบัตรประชาชน เอกสารภาษี และคำพิพากษาหย่าของผู้เช่าโดยไม่จำกัดสิทธิเข้าถึง และยังเก็บเอกสารของคนที่ไม่ได้เข้าพักไว้นานเกินจำเป็น ถูกปรับ 400,000 ยูโร',
+        takeaway: 'ผิดทั้งมาตรการรักษาความปลอดภัยและหลักความจำเป็นในการจัดเก็บข้อมูล'
+      },
+      {
+        id: 'c-dk-2019', type: 'foreign', badge: '🇩🇰 เดนมาร์ก (2019)',
+        title: 'บริษัทแท็กซี่ไม่ลบข้อมูลการเดินทาง 8.87 ล้านทริป',
+        summary: 'บริษัทแท็กซี่เก็บข้อมูลประวัติการเดินทางของลูกค้านานเกินกว่า 2 ปี เป็นจำนวนถึง 8,873,333 ทริป โดยไม่ลบหรือทำลายเมื่อหมดความจำเป็น ถูกปรับ 1.2 ล้าน DKK',
+        takeaway: 'ต้องมีระบบตรวจสอบและลบข้อมูลเมื่อพ้นกำหนดระยะเวลาจัดเก็บตามหลัก Data Minimization'
+      },
+      {
+        id: 'c-my-raffle', type: 'foreign', badge: '🇲🇾 มาเลเซีย',
+        title: 'แบบฟอร์มจับฉลากเก็บข้อมูลอายุและรถเกินจำเป็น',
+        summary: 'ผู้จัดกิจกรรมจับฉลากชิงโชคให้ผู้เข้าร่วมกรอกข้อมูลอายุและข้อมูลการใช้รถยนต์ ซึ่งไม่เกี่ยวข้องกับวัตถุประสงค์ในการจับฉลาก',
+        takeaway: 'การรวบรวมข้อมูลต้องสอดคล้องกับวัตถุประสงค์และเก็บให้น้อยที่สุดเท่าที่จำเป็น'
+      },
+      {
+        id: 'c-budapest-2021', type: 'foreign', badge: '🇭🇺 บูดาเปสต์ (2021)',
+        title: 'ส่งรายชื่อประชาชนตรวจโควิดให้แพทย์โดยไม่เข้ารหัส',
+        summary: 'มีการส่งไฟล์รายชื่อประชาชนที่ตรวจโควิด-19 ไปยังแพทย์แต่ไม่ได้ทำการเข้ารหัสไฟล์ (Encryption) ถือว่าขาดมาตรการป้องกันการเข้าถึงข้อมูลอ่อนไหว (สไลด์ระบุโทษปรับ 27,700 ล้านบาท)',
+        takeaway: 'การส่งต่อข้อมูลสุขภาพหรือข้อมูลกลุ่มเปราะบางต้องมีมาตรการทางเทคนิค เช่น การเข้ารหัสข้อมูลเสมอ'
+      },
+      {
+        id: 'c-sg-2019-ransom', type: 'foreign', badge: '🇸🇬 สิงคโปร์ (2019)',
+        title: 'ถูกโจมตีด้วย Ransomware เพราะ Firewall ไม่มีประสิทธิภาพ',
+        summary: 'เซิร์ฟเวอร์บริษัทถูกติดตั้ง Ransomware ทำให้ข้อมูลการเงินพนักงานหลุด เนื่องจาก Firewall ไม่มีประสิทธิภาพและไม่ทดสอบเจาะระบบในรอบ 12 เดือน ถูกปรับ 16,000 ดอลลาร์สิงคโปร์',
+        takeaway: 'ต้องอัปเดตระบบป้องกัน ทดสอบช่องโหว่ และสำรองข้อมูล (Backup) อย่างสม่ำเสมอ'
+      },
+      {
+        id: 'c-uk-2012', type: 'foreign', badge: '🇬🇧 สหราชอาณาจักร (2012)',
+        title: 'จ้างทำลายฮาร์ดไดรฟ์ข้อมูลผู้ป่วย HIV แต่ถูกนำไปขายบน eBay',
+        summary: 'โรงพยาบาลจ้างหน่วยงานภายนอกทำลายฮาร์ดไดรฟ์ที่มีข้อมูลผู้ป่วย HIV แต่กลับพบว่าฮาร์ดไดรฟ์ถูกนำไปขายต่อบนแพลตฟอร์มออนไลน์ eBay ถูกปรับ 325,000 ปอนด์',
+        takeaway: 'การทำลายสื่อจัดเก็บข้อมูลอิเล็กทรอนิกส์ต้องตรวจสอบให้มั่นใจว่าไม่สามารถกู้คืนได้จริง'
+      },
+      {
+        id: 'c-sg-2017', type: 'foreign', badge: '🇸🇬 สิงคโปร์ (2017)',
+        title: 'แคมเปญการตลาดจบแล้วแต่ลบข้อมูลบนหน้าเว็บไม่ได้',
+        summary: 'บริษัทจัดแคมเปญการตลาดทางโซเชียลมีเดีย แต่เมื่อจบแคมเปญแล้วกลับไม่สามารถลบข้อมูลส่วนบุคคลที่สร้างไว้บนหน้าเว็บได้ ถูกปรับ 18,000 ดอลลาร์',
+        takeaway: 'ระบบไอทีต้องออกแบบให้รองรับการลบข้อมูลเมื่อสิ้นสุดวัตถุประสงค์'
+      },
+
+      // ---- PDPC Advisory Opinions (ข้อหารือ สคส. เล่ม 1 ลว. 10 ก.พ. 2566) ----
+      {
+        id: 'p-face-minor', type: 'pdpc', badge: '🏛️ ข้อหารือ สคส. เล่ม 1',
+        title: 'สแกนใบหน้าผู้เยาว์ 7-20 ปี เปิดบัญชี Mobile Banking',
+        summary: 'ถาม: ธนาคารใช้เทคโนโลยีจดจำใบหน้า (Facial Recognition) ของผู้เยาว์อายุ 7-20 ปี เพื่อยืนยันตัวตน ต้องขอความยินยอมหรือไม่?',
+        takeaway: 'ตอบ: เป็นการรวบรวม "ข้อมูลชีวภาพ" (ข้อมูลอ่อนไหว ม.26 วรรค 2) หากไม่มีข้อยกเว้นตาม ม.26(1)-(5) ต้องขอความยินยอมโดยชัดแจ้ง และปฏิบัติตามเกณฑ์ผู้เยาว์ใน ม.19 และ ม.20'
+      },
+      {
+        id: 'p-sme-dead', type: 'pdpc', badge: '🏛️ ข้อหารือ สคส. เล่ม 1',
+        title: 'ข้อมูล SMEs นิติบุคคล และผู้ถึงแก่กรรม',
+        summary: 'ถาม: ข้อมูลวิสาหกิจขนาดกลางและย่อม (SMEs) ถือเป็นข้อมูลส่วนบุคคลหรือไม่?',
+        takeaway: 'ตอบ: หากเป็นเจ้าของกิจการที่เป็น "บุคคลธรรมดา" ถือเป็นข้อมูลส่วนบุคคล แต่ถ้าเป็น "ข้อมูลนิติบุคคล" หรือ "ข้อมูลคนตาย" ไม่ถือเป็นข้อมูลส่วนบุคคลตาม PDPA'
+      },
+      {
+        id: 'p-oia', type: 'pdpc', badge: '🏛️ ข้อหารือ สคส. เล่ม 1',
+        title: 'หน่วยงานรัฐเปิดเผยข้อมูลตาม พ.ร.บ. ข้อมูลข่าวสารฯ 2540',
+        summary: 'ถาม: หน่วยงานรัฐต้องเปิดเผยข้อมูลโครงการเพื่อความโปร่งใสตาม พ.ร.บ.ข้อมูลข่าวสารฯ หากมีข้อมูลส่วนบุคคลติดอยู่จะเปิดเผยได้หรือไม่?',
+        takeaway: 'ตอบ: ต้อง "ลบหรือตัดทอน" ส่วนที่เป็นข้อมูลส่วนบุคคลออกก่อนเปิดเผย เพื่อไม่ให้รุกล้ำสิทธิส่วนบุคคล พร้อมทั้งแจ้ง Privacy Notice และรักษาความมั่นคงปลอดภัยตาม ม.37(1)'
+      },
+      {
+        id: 'p-eia', type: 'pdpc', badge: '🏛️ ข้อหารือ สคส. เล่ม 1',
+        title: 'การจัดทำรายงานผลกระทบสิ่งแวดล้อม (EIA)',
+        summary: 'ถาม: ผู้จัดทำรายงาน EIA เป็นผู้ควบคุมข้อมูลหรือไม่ และได้รับยกเว้นเป็นกิจการสื่อมวลชนหรือไม่?',
+        takeaway: 'ตอบ: ไม่ใช่กิจการสื่อมวลชน (ไม่ได้รับยกเว้น ม.4) หน่วยงานเจ้าของโครงการเป็นผู้ควบคุมข้อมูลโดยอ้างฐานประโยชน์สาธารณะ (ม.24(4)) ส่วนบริษัทที่ปรึกษาที่รับจ้างทำ EIA มีฐานะเป็นผู้ประมวลผล'
+      },
+      {
+        id: 'p-nacc', type: 'pdpc', badge: '🏛️ ข้อหารือ สคส. เล่ม 1',
+        title: 'ขอบเขตการยกเว้นของ ป.ป.ช. และกระบวนการยุติธรรมอาญา',
+        summary: 'ถาม: การดำเนินงานของ ป.ป.ช. ได้รับยกเว้นตามมาตรา 4(5) ทั้งหมดหรือไม่?',
+        takeaway: 'ตอบ: งานสอบสวนเพื่อกำหนดโทษทางอาญาได้รับยกเว้นตาม ม.4(5) แต่ "งานธุรการ" หรือการดำเนินการทางวินัยที่ไม่เกี่ยวกับอาญา ไม่ได้รับยกเว้น'
+      },
+      {
+        id: 'p-condo-proc', type: 'pdpc', badge: '🏛️ ข้อหารือ สคส. เล่ม 1',
+        title: 'บริษัทรับจ้างบริหารนิติบุคคลอาคารชุด/หมู่บ้านจัดสรร',
+        summary: 'ถาม: บริษัทที่รับจ้างบริหารคอนโดเก็บข้อมูลลูกบ้านเพื่อออกใบแจ้งหนี้และรักษาความปลอดภัย ต้องขอความยินยอมเองหรือไม่?',
+        takeaway: 'ตอบ: บริษัทรับจ้างทำในนามนิติบุคคลจึงมีฐานะเป็น "ผู้ประมวลผล" (Processor) ต้องทำตามคำสั่งและทำสัญญา DPA กับนิติบุคคลอาคารชุดซึ่งเป็น "ผู้ควบคุมข้อมูล"'
+      },
+      {
+        id: 'p-condo-ropa', type: 'pdpc', badge: '🏛️ ข้อหารือ สคส. เล่ม 1',
+        title: 'นิติบุคคลอาคารชุดได้รับยกเว้นการบันทึก ROPA หรือไม่?',
+        summary: 'ถาม: นิติบุคคลอาคารชุดตาม พ.ร.บ.อาคารชุด พ.ศ. 2522 ต้องจัดทำ ROPA หรือไม่?',
+        takeaway: 'ตอบ: นิติบุคคลอาคารชุดมีวัตถุประสงค์ดูแลทรัพย์ส่วนกลาง ถือเป็นองค์กรไม่แสวงหากำไร จึงได้รับยกเว้นไม่ต้องบันทึก ROPA (แต่ยังมีหน้าที่อื่นตาม PDPA เช่น แจ้ง Privacy Notice)'
+      },
+      {
+        id: 'p-coop-elec', type: 'pdpc', badge: '🏛️ ข้อหารือ สคส. เล่ม 1',
+        title: 'สหกรณ์ให้เบอร์โทรสมาชิกแก่ผู้สมัครเลือกตั้งประธานสหกรณ์',
+        summary: 'ถาม: สหกรณ์สามารถส่งชื่อและเบอร์โทรสมาชิกให้ประธานกรรมการเพื่อใช้หาเสียงเลือกตั้งได้หรือไม่?',
+        takeaway: 'ตอบ: ไม่ได้ เพราะผิดวัตถุประสงค์ของการเก็บทะเบียนสมาชิก หากจะประชาสัมพันธ์การเลือกตั้ง สหกรณ์ต้องเป็นผู้สื่อสารกับสมาชิกเองโดยไม่เปิดเผยข้อมูลให้ผู้สมัคร'
+      },
+      {
+        id: 'p-bank-cross', type: 'pdpc', badge: '🏛️ ข้อหารือ สคส. เล่ม 1',
+        title: 'ธนาคารนำเสนอสินเชื่อใหม่แก่ลูกค้าเงินฝากเดิม',
+        summary: 'ถาม: ธนาคารเดิมอ้างฐานสัญญาเงินฝาก จะนำข้อมูลมาเสนอขายสินเชื่อใหม่ได้หรือไม่?',
+        takeaway: 'ตอบ: ไม่ได้ เพราะการเสนอผลิตภัณฑ์ใหม่ไม่เกี่ยวกับวัตถุประสงค์หลักของสัญญาเงินฝาก จึงต้องขอความยินยอมใหม่ตาม ม.19-20 (ส่วนผลิตภัณฑ์ที่เกี่ยวเนื่อง เช่น บัตร ATM ให้ประเมินความคาดหมายตามฐาน LIA)'
+      },
+      {
+        id: 'p-po-contact', type: 'pdpc', badge: '🏛️ ข้อหารือ สคส. เล่ม 1',
+        title: 'การเปิด PO เก็บข้อมูลผู้ประสานงานของคู่ค้านิติบุคคล',
+        summary: 'ถาม: การเปิด PO กับคู่ค้านิติบุคคล แต่ต้องเก็บชื่อ-เบอร์โทร-ไลน์ของพนักงานผู้ประสานงาน ต้องอ้างฐานใด?',
+        takeaway: 'ตอบ: ผู้ประสานงานไม่ใช่คู่สัญญาโดยตรงจึงอ้างฐานสัญญาไม่ได้ แต่สามารถอ้างฐาน "ประโยชน์อันชอบธรรม" (Legitimate Interest) ได้ โดยไม่ใช้เกินความคาดหวังทางธุรกิจ'
+      },
+
+      // ---- Document Templates (4) ----
+      {
+        id: 't-ropa', type: 'template', badge: '📄 ตัวอย่างตาราง ROPA (ม.39)',
+        title: 'โครงสร้างตารางบันทึกรายการกิจกรรมข้อมูลส่วนบุคคล (ROPA)',
+        summary: 'ตัวอย่างรายการขั้นต่ำตามมาตรา 39: ฝ่าย/งาน (เช่น งานสรรหา) -> ที่มา (ใบสมัครงาน) -> ข้อมูลที่เก็บ (ชื่อ-สกุล, หมู่โลหิต) -> เจ้าของข้อมูล -> วัตถุประสงค์ -> ฐานกฎหมาย -> มาตรการความปลอดภัย 3 ด้าน -> ระยะเวลาจัดเก็บ -> วิธีการทำลาย (เข้าเครื่องย่อย/ลบไฟล์)',
+        takeaway: 'กฎจำง่าย: มาตรา 39 กำหนดว่า "อย่างน้อย" ต้องมีรายการเหล่านี้ แปลว่า มีเกินได้ แต่อย่าขาด'
+      },
+      {
+        id: 't-cctv', type: 'template', badge: '📄 ตัวอย่างป้ายแจ้งเตือน CCTV',
+        title: 'ป้ายแจ้งเตือนกล้องวงจรปิด (CCTV in Operation) พร้อม QR Code',
+        summary: 'ข้อความมาตรฐาน: "พื้นที่บริเวณนี้มีการบันทึกด้วยกล้อง CCTV ตลอดเวลา ข้อมูลส่วนบุคคลอันได้แก่ภาพเคลื่อนไหวและเสียงของท่านกำลังถูกบันทึก โดยมีวัตถุประสงค์เพื่อตรวจสอบและรักษาความปลอดภัย โปรดสแกน QR Code เพื่อดู Privacy Notice (ภาษาไทย / English)"',
+        takeaway: 'ต้องติดในระดับสายตาที่สแกนได้จริง และมีผังตำแหน่งกล้องประกอบหากไม่ได้ติดป้ายที่กล้องทุกตัว'
+      },
+      {
+        id: 't-masking', type: 'template', badge: '📄 ตัวอย่างการเซ็นเซอร์ข้อมูล',
+        title: 'การปกปิดข้อมูล (Data Masking) บนบัตรประชาชนและเบอร์โทร',
+        summary: 'เบอร์โทรศัพท์: 083-58X-XXXX (ปกปิดอย่างน้อย 5 ตัว) | เลขบัตรประชาชน: X XXX5 6789X XX X | สำเนาบัตรประชาชน: ขีดฆ่าข้อมูล "ศาสนา" และ "หมู่โลหิต" ออกก่อนส่งมอบให้หน่วยงานอื่น',
+        takeaway: 'ลดความเสี่ยงจากการรั่วไหลและการเก็บข้อมูลอ่อนไหวเกินความจำเป็น'
+      },
+      {
+        id: 't-consent', type: 'template', badge: '📄 ตัวอย่างแบบฟอร์มขอความยินยอม',
+        title: 'แบบฟอร์มขอความยินยอม (Consent Form) แยกตามวัตถุประสงค์',
+        summary: 'ต้องแยกออกจากเอกสารอื่นชัดเจน ระบุวัตถุประสงค์ทีละข้อพร้อมช่องติ๊ก [ ] อนุญาต / [ ] ไม่อนุญาต, ระบุข้อมูลที่เก็บ, แจ้งช่องทางถอนความยินยอม (อีเมล/จดหมาย), แจ้งผลกระทบจากการถอน และมีส่วนลงนามผู้ปกครองกรณีผู้เยาว์',
+        takeaway: 'ยึดหลัก "ยอมแค่ไหน ได้แค่นั้น" และห้ามติ๊กช่องอนุญาตไว้เป็นค่าเริ่มต้นล่วงหน้า'
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. แม่ค้าออนไลน์โพสต์รูปสลิปโอนเงินและใบปะหน้าพัสดุที่มีชื่อ-ที่อยู่-เบอร์โทรลูกค้าลงหน้าเพจเพื่อแจ้งเลขพัสดุ ถือว่าผิดกฎหมาย PDPA หรือไม่?',
+        options: ['ไม่ผิด เพราะเป็นการให้บริการลูกค้า', 'ผิด ถือเป็นการเปิดเผยข้อมูลส่วนบุคคลโดยมิชอบและไม่จำเป็น', 'ไม่ผิด หากลูกค้าโอนเงินมาเอง', 'ผิดเฉพาะกรณีมีเลขบัตรประชาชนเท่านั้น'],
+        answer: 1,
+        explain: 'การโพสต์ชื่อ ที่อยู่ เบอร์โทร หรือข้อมูลบัญชีลูกค้าลงสาธารณะโดยไม่ปกปิด ถือเป็นการเปิดเผยข้อมูลส่วนบุคคลโดยไม่มีฐานรองรับและเกินความจำเป็น'
+      },
+      {
+        q: '2. ข้อใดต่อไปนี้ "ไม่ได้รับความคุ้มครอง" ภายใต้ พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562?',
+        options: ['IP Address และ Cookies ID', 'ภาพถ่ายใบหน้าและเสียง', 'ข้อมูลของนิติบุคคล และข้อมูลของผู้ถึงแก่กรรม', 'ข้อมูลผู้ประกอบการ SMEs ที่เป็นบุคคลธรรมดา'],
+        answer: 2,
+        explain: 'PDPA คุ้มครองเฉพาะข้อมูลของ "บุคคลธรรมดาที่ยังมีชีวิตอยู่" เท่านั้น ไม่รวมข้อมูลนิติบุคคลและผู้ถึงแก่กรรม (ตาม ม.6 และข้อหารือ สคส. เล่ม 1)'
+      },
+      {
+        q: '3. ธนาคารใช้เทคโนโลยีสแกนใบหน้า (Facial Recognition) เพื่อยืนยันตัวตนในการเปิดบัญชี Mobile Banking ข้อมูลดังกล่าวจัดเป็นข้อมูลประเภทใด?',
+        options: ['ข้อมูลส่วนบุคคลทั่วไป', 'ข้อมูลระบุตัวตนทางอ้อม', 'ข้อมูลชีวภาพ ซึ่งเป็นข้อมูลอ่อนไหว (มาตรา 26)', 'ข้อมูลสาธารณะ'],
+        answer: 2,
+        explain: 'การนำลักษณะเด่นทางกายภาพมายืนยันตัวตนถือเป็น "ข้อมูลชีวภาพ" ซึ่งเป็นข้อมูลอ่อนไหวตามมาตรา 26 วรรคสอง'
+      },
+      {
+        q: '4. กรณีต้องการขอความยินยอมเก็บข้อมูลส่วนบุคคลจาก "ผู้เยาว์ที่มีอายุต่ำกว่า 10 ปี" ต้องขอความยินยอมจากใคร?',
+        options: ['ขอจากผู้เยาว์คนเดียวได้', 'ขอจากผู้ใช้อำนาจปกครองเท่านั้น', 'ต้องขอจากทั้งผู้เยาว์และผู้ปกครอง', 'ไม่ต้องขอความยินยอม'],
+        answer: 1,
+        explain: 'ตามมาตรา 20 ผู้เยาว์อายุไม่เกิน 10 ปี ให้ขอความยินยอมจาก "ผู้ใช้อำนาจปกครอง" เท่านั้น (ส่วนอายุ 10-20 ปี ในกิจการทั่วไปให้ขอทั้งผู้เยาว์และผู้ปกครอง)'
+      },
+      {
+        q: '5. องค์กรติดตั้งกล้องวงจรปิด (CCTV) บริเวณทางเข้าอาคารเพื่อรักษาความปลอดภัย โดยทั่วไปสามารถอ้างฐานทางกฎหมายใดโดยไม่ต้องขอความยินยอม?',
+        options: ['ฐานสัญญา', 'ฐานประโยชน์อันชอบธรรม (Legitimate Interest) พร้อมติดป้ายแจ้งเตือน', 'ฐานป้องกันอันตรายต่อชีวิต', 'ฐานวิจัยและสถิติ'],
+        answer: 1,
+        explain: 'การติดกล้อง CCTV เพื่อรักษาความปลอดภัยสามารถอ้างฐานประโยชน์อันชอบธรรม (ม.24(5)) ได้ แต่ต้องติดป้ายแจ้งเตือนและ Privacy Notice (QR Code) อย่างชัดเจน และห้ามติดในพื้นที่ส่วนตัวเช่นห้องน้ำ'
+      },
+      {
+        q: '6. หากองค์กรได้รับข้อมูลส่วนบุคคลมาจาก "แหล่งอื่น" (ไม่ใช่เจ้าของข้อมูลโดยตรง) กฎหมายกำหนดให้ต้องแจ้งเจ้าของข้อมูลทราบภายในกี่วัน?',
+        options: ['ภายใน 24 ชั่วโมง', 'ภายใน 7 วัน', 'ภายใน 30 วัน นับแต่วันที่รวบรวม', 'ภายใน 90 วัน'],
+        answer: 2,
+        explain: 'ตามมาตรา 25 การเก็บข้อมูลจากแหล่งอื่นต้องแจ้งให้เจ้าของข้อมูลทราบโดยไม่ชักช้า แต่ต้องไม่เกิน 30 วัน นับแต่วันที่เก็บรวบรวม'
+      },
+      {
+        q: '7. ฝ่ายบุคคลขอเก็บข้อมูล "ศาสนา" ในใบสมัครงานโดยอ้างว่าจะได้จัดอาหารในงานเลี้ยงบริษัทได้ถูกต้อง ข้ออ้างนี้ชอบด้วยหลักกฎหมายหรือไม่?',
+        options: ['ชอบด้วยกฎหมาย เพราะเป็นสวัสดิการ', 'ไม่ชอบ ขัดหลักความจำเป็น (ม.22) เพราะมีทางเลือกอื่น เช่น ส่งแบบสอบถามอาหารที่แพ้', 'ชอบด้วยกฎหมาย หากแจ้งใน Privacy Policy', 'ชอบด้วยกฎหมาย เพราะศาสนาเป็นข้อมูลทั่วไป'],
+        answer: 1,
+        explain: 'ศาสนาเป็นข้อมูลอ่อนไหว และการเก็บเพื่อจัดงานเลี้ยงขัดต่อหลักความจำเป็น (ม.22) เนื่องจากมีทางเลือกอื่นที่กระทบสิทธิน้อยกว่า เช่น ใช้ Google Forms สอบถามอาหารที่ไม่รับประทาน'
+      },
+      {
+        q: '8. เว็บไซต์ใช้ Cookies ประเภทใดบ้างที่ "ต้องขอความยินยอม (Consent)" จากผู้เข้าชมเว็บไซต์ก่อนติดตั้ง?',
+        options: ['Necessary Cookies (คุกกี้จำเป็น)', 'Security Cookies (คุกกี้ความปลอดภัย)', 'Analytics Cookies และ Marketing Cookies', 'ไม่ต้องขอความยินยอมทุกประเภท'],
+        answer: 2,
+        explain: 'คุกกี้เพื่อการวิเคราะห์พฤติกรรม (Analytics) และคุกกี้เพื่อการตลาด/โฆษณา (Marketing) ต้องขอความยินยอมก่อนและห้ามตั้งค่าเริ่มต้นเป็นยินยอมไว้ล่วงหน้า'
+      },
+      {
+        q: '9. ความแตกต่างที่สำคัญระหว่าง "Privacy Notice" กับ "Privacy Policy" คือข้อใด?',
+        options: ['เหมือนกันทุกประการ ใช้แทนกันได้', 'Privacy Notice แจ้งเจ้าของข้อมูล (กฎหมายบังคับ ม.23) ส่วน Privacy Policy เป็นนโยบายกำกับพนักงานภายในองค์กร', 'Privacy Policy แจ้งลูกค้า ส่วน Privacy Notice ใช้กับศาล', 'Privacy Notice ใช้เฉพาะเว็บไซต์เท่านั้น'],
+        answer: 1,
+        explain: 'Privacy Notice มีไว้แจ้งเจ้าของข้อมูลเพื่อความโปร่งใสตามมาตรา 23 ส่วน Privacy Policy เป็นนโยบายและข้อบังคับการทำงานสำหรับคนในองค์กร'
+      },
+      {
+        q: '10. เมื่อเกิดเหตุข้อมูลส่วนบุคคลรั่วไหล (Data Breach) ที่มีความเสี่ยงกระทบต่อสิทธิเสรีภาพของบุคคล ผู้ควบคุมข้อมูลต้องแจ้ง สคส. ภายในระยะเวลาใด?',
+        options: ['ภายใน 24 ชั่วโมง', 'ภายใน 72 ชั่วโมง นับแต่ทราบเหตุ', 'ภายใน 15 วัน', 'ภายใน 30 วัน'],
+        answer: 1,
+        explain: 'ตามมาตรา 37(4) ต้องแจ้งเหตุละเมิดแก่ สคส. โดยไม่ชักช้าภายใน 72 ชั่วโมง นับแต่ทราบเหตุ และหากมีความเสี่ยงสูงต้องแจ้งเจ้าของข้อมูลพร้อมแนวทางเยียวยาด้วย'
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      activeTab: 'learn',
+      activeModuleId: 'm1',
+      activeSubTab: 'read',
+      completedModules: JSON.parse(localStorage.getItem('finbizlaw_completed') || '[]'),
+      mapMode: 'graph', // 'graph' | 'tree'
+      mapZoom: 1,
+      selectedMapNodeId: 'm1',
+      customMapNodes: [],
+      caseFilter: 'all',
+      slideIndex: 0,
+      narratorActive: false,
+      // Upload studio temp files
+      tempSlides: [],
+      tempVideoUrl: '',
+      tempVideoType: 'narrator',
+      // Quiz state
+      quizAnswers: {},
+      // TTS state
+      tts: {
+        isPlaying: false,
+        isPaused: false,
+        rate: 1.0,
+        chunks: [],
+        currentChunk: 0,
+        title: '',
+        highlightElements: []
+      }
+    };
+
+    // =========================================================================
+    // 3. INITIALIZATION & THEME / FONT / NAVIGATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      renderActiveModule();
+      renderCasesLibrary();
+      renderQuiz();
+      renderKnowledgeMap();
+      updateProgressUI();
+      lucide.createIcons();
+
+      // Close search dropdown on outside click
+      document.addEventListener('click', (e) => {
+        const searchBox = document.getElementById('globalSearchInput');
+        const results = document.getElementById('globalSearchResults');
+        if (searchBox && results && !searchBox.contains(e.target) && !results.contains(e.target)) {
+          results.classList.add('hidden');
+        }
+      });
+    });
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition bg-blue-600 text-white shadow-sm';
+        } else {
+          btn.className = 'nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white';
+        }
+      });
+
+      if (tabName === 'map') renderKnowledgeMap();
+      lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      const icon = document.getElementById('themeIcon');
+      icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      lucide.createIcons();
+      if (state.activeTab === 'map') renderKnowledgeMap();
+    }
+
+    function setFontSize(size) {
+      document.body.classList.remove('font-size-sm', 'font-size-md', 'font-size-lg');
+      document.body.classList.add(`font-size-${size}`);
+      ['sm', 'md', 'lg'].forEach(s => {
+        const btn = document.getElementById(`btnFont${s.charAt(0).toUpperCase() + s.slice(1)}`);
+        if (s === size) {
+          btn.classList.add('bg-blue-600', 'text-white', 'font-bold');
+          btn.classList.remove('text-slate-300');
+        } else {
+          btn.classList.remove('bg-blue-600', 'text-white', 'font-bold');
+          btn.classList.add('text-slate-300');
+        }
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-600 text-white border-amber-500'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 4. GLOBAL SEARCH
+    // =========================================================================
+    function handleGlobalSearch(query) {
+      const resultsEl = document.getElementById('globalSearchResults');
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        resultsEl.classList.add('hidden');
+        return;
+      }
+
+      const matchedModules = MODULES.filter(m =>
+        m.title.toLowerCase().includes(q) ||
+        m.summary.toLowerCase().includes(q) ||
+        m.legalArticles.some(a => a.toLowerCase().includes(q))
+      );
+
+      const matchedCases = CASES.filter(c =>
+        c.title.toLowerCase().includes(q) ||
+        c.summary.toLowerCase().includes(q) ||
+        c.badge.toLowerCase().includes(q)
+      );
+
+      if (matchedModules.length === 0 && matchedCases.length === 0) {
+        resultsEl.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center">ไม่พบข้อมูลที่ตรงกับ "${query}"</div>`;
+      } else {
+        let html = '';
+        if (matchedModules.length) {
+          html += `<div class="px-3 py-1.5 text-[11px] font-bold uppercase text-slate-400 bg-slate-50 dark:bg-slate-800">บทเรียน (${matchedModules.length})</div>`;
+          matchedModules.forEach(m => {
+            html += `<button onclick="jumpToModule('${m.id}')" class="w-full text-left px-4 py-2.5 hover:bg-blue-50 dark:hover:bg-slate-800 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+              <div><div class="text-xs font-bold text-blue-600">${m.code}</div><div class="text-sm font-medium">${m.title}</div></div>
+              <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400"></i>
+            </button>`;
+          });
+        }
+        if (matchedCases.length) {
+          html += `<div class="px-3 py-1.5 text-[11px] font-bold uppercase text-slate-400 bg-slate-50 dark:bg-slate-800">คดีตัวอย่าง & ข้อหารือ (${matchedCases.length})</div>`;
+          matchedCases.slice(0, 6).forEach(c => {
+            html += `<button onclick="jumpToCase('${c.id}')" class="w-full text-left px-4 py-2.5 hover:bg-amber-50 dark:hover:bg-slate-800 border-b border-slate-100 dark:border-slate-800">
+              <div class="text-[11px] font-semibold text-amber-600">${c.badge}</div>
+              <div class="text-sm font-medium truncate">${c.title}</div>
+            </button>`;
+          });
+        }
+        resultsEl.innerHTML = html;
+        lucide.createIcons();
+      }
+      resultsEl.classList.remove('hidden');
+    }
+
+    function jumpToModule(moduleId) {
+      document.getElementById('globalSearchResults').classList.add('hidden');
+      state.activeModuleId = moduleId;
+      state.slideIndex = 0;
+      switchTab('learn');
+      renderSidebar();
+      renderActiveModule();
+    }
+
+    function jumpToCase(caseId) {
+      document.getElementById('globalSearchResults').classList.add('hidden');
+      const c = CASES.find(x => x.id === caseId);
+      if (c) {
+        switchTab('cases');
+        document.getElementById('caseSearchInput').value = c.title.slice(0, 20);
+        renderCasesLibrary();
+      }
+    }
+
+    // =========================================================================
+    // 5. VIEW 1: LEARN (SIDEBAR, READER, MEDIA/SLIDES, MODULE CASES)
+    // =========================================================================
+    function renderSidebar() {
+      const list = document.getElementById('moduleSidebarList');
+      document.getElementById('sidebarModuleCount').textContent = `${MODULES.length} โมดูล`;
+
+      list.innerHTML = MODULES.map(m => {
+        const isActive = m.id === state.activeModuleId;
+        const isDone = state.completedModules.includes(m.id);
+        return `
+          <button onclick="selectModule('${m.id}')" class="w-full text-left p-3.5 transition flex items-start gap-3 ${isActive ? 'bg-blue-50/90 dark:bg-blue-900/25 border-l-4 border-blue-600' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 border-l-4 border-transparent'}">
+            <div class="mt-0.5 shrink-0">
+              ${isDone
+                ? `<span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>`
+                : `<span class="w-5 h-5 rounded-full border-2 flex items-center justify-center text-[10px] font-bold ${isActive ? 'border-blue-600 text-blue-600' : 'border-slate-300 dark:border-slate-600 text-slate-400'}">${MODULES.indexOf(m) + 1}</span>`
+              }
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wide" style="color:${m.color}">${m.code}</span>
+                <span class="text-[11px] text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i>${m.readTime}</span>
+              </div>
+              <div class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug mt-0.5">${m.title}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectModule(moduleId) {
+      stopSpeech();
+      state.activeModuleId = moduleId;
+      state.slideIndex = 0;
+      renderSidebar();
+      renderActiveModule();
+    }
+
+    function switchModuleSubTab(subTab) {
+      state.activeSubTab = subTab;
+      ['read', 'media', 'cases'].forEach(t => {
+        document.getElementById(`subtab-${t}`).classList.toggle('hidden', t !== subTab);
+      });
+      document.querySelectorAll('.subtab-btn').forEach(btn => {
+        if (btn.dataset.subtab === subTab) {
+          btn.className = 'subtab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-blue-600 text-white shadow-sm';
+        } else {
+          btn.className = 'subtab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+      });
+      lucide.createIcons();
+    }
+
+    function renderActiveModule() {
+      const m = MODULES.find(x => x.id === state.activeModuleId) || MODULES[0];
+      const isDone = state.completedModules.includes(m.id);
+
+      // 1. Header Card
+      document.getElementById('moduleHeaderCard').innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold text-white" style="background:${m.color}">${m.code}</span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${m.category}</span>
+              <span class="text-xs text-slate-400">• เวลาอ่าน/ฟังประมาณ ${m.readTime}</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug">${m.title}</h1>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${m.legalArticles.map(art => `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">${art}</span>`).join('')}
+            </div>
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+            <button onclick="speakFullModule('${m.id}')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-md transition">
+              <i data-lucide="headphones" class="w-4 h-4"></i> ฟังบรรยายบทนี้
+            </button>
+            <button onclick="speakQuickSummary('${m.id}')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="volume-2" class="w-4 h-4"></i> ฟังสรุปย่อ 1 นาที
+            </button>
+          </div>
+        </div>
+      `;
+
+      // 2. Sub-tab 1: Read & Listen
+      let readHtml = `
+        <!-- Core Summary Box -->
+        <div id="tts-chunk-0" class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/40 dark:to-indigo-950/40 rounded-2xl border border-blue-200 dark:border-blue-800 p-5">
+          <div class="flex items-center gap-2 text-blue-700 dark:text-blue-300 font-bold text-sm mb-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> สรุปสาระสำคัญ (Quick Summary)
+          </div>
+          <p class="text-slate-700 dark:text-slate-200">${m.summary}</p>
+        </div>
+      `;
+
+      m.sections.forEach((sec, idx) => {
+        const chunkIdx = idx + 1;
+        readHtml += `
+          <article id="tts-chunk-${chunkIdx}" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="w-1.5 h-6 rounded-full inline-block" style="background:${m.color}"></span>
+                ${sec.heading}
+              </h2>
+              <button onclick="speakSingleSection('${m.id}', ${idx})" class="shrink-0 p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-blue-600 dark:text-blue-400 transition" title="ฟังเฉพาะหัวข้อนี้">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p class="text-slate-700 dark:text-slate-300">${sec.content}</p>
+            ${sec.table ? `
+              <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                      ${sec.table.headers.map(h => `<th class="p-3 font-bold border-b border-slate-200 dark:border-slate-700">${h}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                    ${sec.table.rows.map(row => `
+                      <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                        ${row.map((cell, ci) => `<td class="p-3 align-top ${ci === 0 ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}">${cell}</td>`).join('')}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : ''}
+            ${sec.steps ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                ${sec.steps.map(st => `
+                  <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0 mt-1"></i>
+                    <span class="text-sm text-slate-700 dark:text-slate-200">${st}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+            ${sec.bullets ? `
+              <ul class="space-y-2 pt-1">
+                ${sec.bullets.map(b => `
+                  <li class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"></span>
+                    <span>${b}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            ` : ''}
+          </article>
+        `;
+      });
+
+      if (m.warnings && m.warnings.length) {
+        readHtml += `
+          <div class="bg-rose-50 dark:bg-rose-950/30 rounded-2xl border border-rose-200 dark:border-rose-800 p-5 space-y-2">
+            <div class="font-bold text-sm text-rose-700 dark:text-rose-300 flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i> ข้อควรระวังสำคัญสำหรับพนักงานและองค์กร
+            </div>
+            <ul class="space-y-1.5 text-sm text-rose-900 dark:text-rose-200">
+              ${m.warnings.map(w => `<li class="flex items-start gap-2"><span>•</span><span>${w}</span></li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      // Completion Toggle Button
+      readHtml += `
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <div>
+            <div class="font-bold text-sm text-slate-900 dark:text-white">จบบทเรียนนี้แล้วใช่ไหม?</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">บันทึกความคืบหน้าเพื่อติดตามการเรียนรู้ของคุณ</div>
+          </div>
+          <button onclick="toggleCompleteModule('${m.id}')" class="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition ${isDone ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700' : 'bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 text-white'}">
+            <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+            ${isDone ? 'เรียนจบโมดูลนี้แล้ว (คลิกเพื่อยกเลิก)' : 'ทำเครื่องหมายว่าเรียนจบแล้ว'}
+          </button>
+        </div>
+      `;
+
+      document.getElementById('subtab-read').innerHTML = readHtml;
+
+      // 3. Sub-tab 2: Media (Video + Slide Deck Viewer)
+      renderMediaSubTab(m);
+
+      // 4. Sub-tab 3: Related Cases
+      const relCases = CASES.filter(c => (m.relatedCaseIds || []).includes(c.id));
+      document.getElementById('subtab-cases').innerHTML = relCases.length
+        ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${relCases.map(renderCaseCardHtml).join('')}</div>`
+        : `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center text-slate-500">ไม่มีคดีตัวอย่างเฉพาะในโมดูลนี้ สามารถดูทั้งหมดได้ที่แท็บ "คลังคดี &amp; ข้อหารือ สคส."</div>`;
+
+      lucide.createIcons();
+    }
+
+    function renderMediaSubTab(m) {
+      const container = document.getElementById('subtab-media');
+      const slides = m.slides || [];
+      const curSlide = slides[state.slideIndex] || slides[0];
+
+      // Video Section
+      let videoHtml = '';
+      if (m.videoType === 'youtube' && m.videoUrl) {
+        videoHtml = `
+          <div class="aspect-video w-full rounded-xl overflow-hidden bg-black">
+            <iframe class="w-full h-full" src="${m.videoUrl}" title="Lecture Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        `;
+      } else if (m.videoType === 'local' && m.videoUrl) {
+        videoHtml = `
+          <video controls class="w-full rounded-xl bg-black max-h-[420px]" src="${m.videoUrl}"></video>
+        `;
+      } else {
+        // Interactive Slide Narrator Player (Works out of the box!)
+        videoHtml = `
+          <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-6 sm:p-8 flex flex-col justify-between min-h-[290px] relative overflow-hidden border border-slate-700">
+            <div class="flex items-center justify-between text-xs text-blue-300 mb-4">
+              <span class="flex items-center gap-1.5 font-semibold"><i data-lucide="presentation" class="w-4 h-4"></i> Interactive Lecture Narrator</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10">สไลด์ ${state.slideIndex + 1} / ${slides.length || 1}</span>
+            </div>
+            ${curSlide ? `
+              <div class="space-y-3 my-auto">
+                <div class="text-xs font-semibold uppercase tracking-wider text-amber-400">${curSlide.subtitle || m.code}</div>
+                <h3 class="text-2xl sm:text-3xl font-bold leading-tight">${curSlide.title}</h3>
+                <ul class="space-y-2 pt-2 text-sm sm:text-base text-slate-200">
+                  ${(curSlide.points || []).map(p => `<li class="flex items-start gap-2"><span class="text-blue-400 font-bold">▸</span><span>${p}</span></li>`).join('')}
+                </ul>
+              </div>
+            ` : `<div class="text-center py-10 text-slate-400">ไม่มีสไลด์ในบทเรียนนี้</div>`}
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-6 mt-4 border-t border-white/10">
+              <div class="flex items-center gap-2">
+                <button onclick="changeSlide(-1)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1"><i data-lucide="chevron-left" class="w-4 h-4"></i> ก่อนหน้า</button>
+                <button onclick="changeSlide(1)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1">ถัดไป <i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+              </div>
+              <button onclick="narrateCurrentSlide('${m.id}')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold flex items-center gap-2 shadow-md">
+                <i data-lucide="volume-2" class="w-4 h-4"></i> ฟังเสียงบรรยายสไลด์นี้
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Uploaded Slides Preview (if user uploaded PDF/Images)
+      let uploadedFilesHtml = '';
+      if (m.uploadedSlides && m.uploadedSlides.length) {
+        uploadedFilesHtml = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="paperclip" class="w-4 h-4 text-blue-600"></i> ไฟล์สไลด์ที่อัปโหลดประกอบบทเรียน (${m.uploadedSlides.length} ไฟล์)
+            </h3>
+            <div class="space-y-4">
+              ${m.uploadedSlides.map(f => {
+                if (f.type === 'application/pdf') {
+                  return `<div class="space-y-1.5"><div class="text-xs font-semibold text-slate-500">${f.name}</div><iframe src="${f.url}" class="w-full h-[460px] rounded-xl border border-slate-200 dark:border-slate-700"></iframe></div>`;
+                } else if (f.type.startsWith('image/')) {
+                  return `<div class="space-y-1.5"><div class="text-xs font-semibold text-slate-500">${f.name}</div><img src="${f.url}" alt="${f.name}" class="w-full rounded-xl border border-slate-200 dark:border-slate-700" /></div>`;
+                } else {
+                  return `<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm flex items-center gap-2"><i data-lucide="file" class="w-4 h-4 text-blue-500"></i> ${f.name}</div>`;
+                }
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="play-circle" class="w-4 h-4 text-rose-500"></i> คลิปการบรรยาย &amp; สไลด์ประกอบ
+            </h3>
+            <button onclick="switchTab('upload')" class="text-xs font-semibold text-blue-600 hover:underline">+ อัปโหลดคลิป/สไลด์เพิ่ม</button>
+          </div>
+          ${videoHtml}
+        </div>
+        ${uploadedFilesHtml}
+      `;
+      lucide.createIcons();
+    }
+
+    function changeSlide(delta) {
+      const m = MODULES.find(x => x.id === state.activeModuleId);
+      if (!m || !m.slides || !m.slides.length) return;
+      state.slideIndex = (state.slideIndex + delta + m.slides.length) % m.slides.length;
+      renderMediaSubTab(m);
+    }
+
+    function narrateCurrentSlide(moduleId) {
+      const m = MODULES.find(x => x.id === moduleId);
+      if (!m || !m.slides || !m.slides[state.slideIndex]) return;
+      const s = m.slides[state.slideIndex];
+      const text = `${s.title}। ${s.subtitle || ''}। ${(s.points || []).join('। ')}`;
+      startSpeech([text], `สไลด์ ${state.slideIndex + 1}: ${s.title}`);
+    }
+
+    function toggleCompleteModule(moduleId) {
+      const idx = state.completedModules.indexOf(moduleId);
+      if (idx > -1) {
+        state.completedModules.splice(idx, 1);
+      } else {
+        state.completedModules.push(moduleId);
+        showToast('บันทึกความคืบหน้าเรียบร้อยแล้ว!', 'success');
+      }
+      localStorage.setItem('finbizlaw_completed', JSON.stringify(state.completedModules));
+      updateProgressUI();
+      renderSidebar();
+      renderActiveModule();
+    }
+
+    function updateProgressUI() {
+      const total = MODULES.length;
+      const done = state.completedModules.filter(id => MODULES.some(m => m.id === id)).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('headerProgressText').textContent = `${done}/${total}`;
+      document.getElementById('sidebarProgressPct').textContent = `${pct}%`;
+      document.getElementById('sidebarProgressBar').style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 6. THAI TEXT-TO-SPEECH (AUDIO LEARNING ENGINE)
+    // =========================================================================
+    function getThaiVoice() {
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      return voices.find(v => v.lang.toLowerCase().includes('th')) || voices[0] || null;
+    }
+
+    function startSpeech(chunks, title, highlightIds = []) {
+      if (!('speechSynthesis' in window)) {
+        showToast('เบราว์เซอร์ของคุณไม่รองรับระบบอ่านออกเสียง (Web Speech API)', 'warning');
+        return;
+      }
+      stopSpeech();
+
+      state.tts.chunks = chunks.filter(c => c && c.trim());
+      state.tts.currentChunk = 0;
+      state.tts.title = title;
+      state.tts.highlightElements = highlightIds;
+      state.tts.isPlaying = true;
+      state.tts.isPaused = false;
+
+      document.getElementById('audioPlayerDock').classList.remove('hidden');
+      document.getElementById('audioTrackTitle').textContent = title;
+      updatePlayPauseButton();
+      speakNextChunk();
+    }
+
+    function speakNextChunk() {
+      if (!state.tts.isPlaying || state.tts.currentChunk >= state.tts.chunks.length) {
+        stopSpeech();
+        showToast('อ่านออกเสียงจบเรียบร้อยแล้ว', 'success');
+        return;
+      }
+
+      clearTtsHighlights();
+      const idx = state.tts.currentChunk;
+      const total = state.tts.chunks.length;
+      const pct = Math.round(((idx + 1) / total) * 100);
+
+      document.getElementById('audioTrackStatus').textContent = `ส่วนที่ ${idx + 1} / ${total} • ความเร็ว ${state.tts.rate}x`;
+      document.getElementById('audioProgressBar').style.width = `${pct}%`;
+      document.getElementById('audioProgressText').textContent = `${pct}%`;
+
+      if (state.tts.highlightElements[idx]) {
+        const el = document.getElementById(state.tts.highlightElements[idx]);
+        if (el) {
+          el.classList.add('tts-speaking');
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      const utter = new SpeechSynthesisUtterance(state.tts.chunks[idx]);
+      utter.lang = 'th-TH';
+      utter.rate = state.tts.rate;
+      const voice = getThaiVoice();
+      if (voice) utter.voice = voice;
+
+      utter.onend = () => {
+        if (state.tts.isPlaying && !state.tts.isPaused) {
+          state.tts.currentChunk++;
+          speakNextChunk();
+        }
+      };
+      utter.onerror = () => {
+        if (state.tts.isPlaying) {
+          state.tts.currentChunk++;
+          speakNextChunk();
+        }
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function togglePauseSpeech() {
+      if (!('speechSynthesis' in window)) return;
+      if (state.tts.isPaused) {
+        window.speechSynthesis.resume();
+        state.tts.isPaused = false;
+      } else {
+        window.speechSynthesis.pause();
+        state.tts.isPaused = true;
+      }
+      updatePlayPauseButton();
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      state.tts.isPlaying = false;
+      state.tts.isPaused = false;
+      clearTtsHighlights();
+      document.getElementById('audioPlayerDock').classList.add('hidden');
+    }
+
+    function setSpeechRate(rate) {
+      state.tts.rate = rate;
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        if (parseFloat(btn.dataset.rate) === rate) {
+          btn.className = 'rate-btn px-2 py-1 rounded-md bg-blue-600 text-white font-bold';
+        } else {
+          btn.className = 'rate-btn px-2 py-1 rounded-md text-slate-300 hover:text-white';
+        }
+      });
+      if (state.tts.isPlaying) {
+        window.speechSynthesis.cancel();
+        speakNextChunk();
+      }
+    }
+
+    function updatePlayPauseButton() {
+      const btn = document.getElementById('btnPlayPause');
+      const pulse = document.getElementById('audioPulseIcon');
+      if (state.tts.isPaused) {
+        btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i>`;
+        pulse.classList.remove('animate-pulse');
+      } else {
+        btn.innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i>`;
+        pulse.classList.add('animate-pulse');
+      }
+      lucide.createIcons();
+    }
+
+    function clearTtsHighlights() {
+      document.querySelectorAll('.tts-speaking').forEach(el => el.classList.remove('tts-speaking'));
+    }
+
+    function speakFullModule(moduleId) {
+      const m = MODULES.find(x => x.id === moduleId);
+      if (!m) return;
+      switchModuleSubTab('read');
+      const chunks = [`${m.code} ${m.title}। สรุปสาระสำคัญ: ${m.summary}`];
+      const highlightIds = ['tts-chunk-0'];
+      m.sections.forEach((sec, i) => {
+        let text = `${sec.heading}। ${sec.content}`;
+        if (sec.bullets) text += '। ' + sec.bullets.join('। ');
+        if (sec.steps) text += '। ' + sec.steps.join('। ');
+        chunks.push(text);
+        highlightIds.push(`tts-chunk-${i + 1}`);
+      });
+      startSpeech(chunks, `${m.code}: ${m.title}`, highlightIds);
+    }
+
+    function speakQuickSummary(moduleId) {
+      const m = MODULES.find(x => x.id === moduleId);
+      if (!m) return;
+      startSpeech([`สรุปย่อ ${m.code} ${m.title}। ${m.summary}`], `สรุปย่อ 1 นาที: ${m.shortTitle}`, ['tts-chunk-0']);
+    }
+
+    function speakSingleSection(moduleId, secIdx) {
+      const m = MODULES.find(x => x.id === moduleId);
+      if (!m || !m.sections[secIdx]) return;
+      const sec = m.sections[secIdx];
+      let text = `${sec.heading}। ${sec.content}`;
+      if (sec.bullets) text += '। ' + sec.bullets.join('। ');
+      if (sec.steps) text += '। ' + sec.steps.join('। ');
+      startSpeech([text], sec.heading, [`tts-chunk-${secIdx + 1}`]);
+    }
+
+    // =========================================================================
+    // 7. VIEW 2: INTERACTIVE KNOWLEDGE MAP (SVG GRAPH & HIERARCHY TREE)
+    // =========================================================================
+    function getAllMapBranches() {
+      const moduleBranches = MODULES.map(m => ({
+        id: m.id,
+        title: `${m.code}: ${m.shortTitle}`,
+        fullTitle: m.title,
+        desc: m.summary,
+        color: m.color,
+        isModule: true,
+        subtopics: m.sections.map(s => s.heading)
+      }));
+      return [...moduleBranches, ...state.customMapNodes];
+    }
+
+    function setMapMode(mode) {
+      state.mapMode = mode;
+      document.getElementById('mapGraphContainer').classList.toggle('hidden', mode !== 'graph');
+      document.getElementById('mapGraphToolbar').classList.toggle('hidden', mode !== 'graph');
+      document.getElementById('mapTreeContainer').classList.toggle('hidden', mode !== 'tree');
+
+      const btnG = document.getElementById('btnMapGraph');
+      const btnT = document.getElementById('btnMapTree');
+      if (mode === 'graph') {
+        btnG.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-300 shadow-sm';
+        btnT.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
+      } else {
+        btnT.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-300 shadow-sm';
+        btnG.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
+      }
+      renderKnowledgeMap();
+    }
+
+    function zoomMap(delta) {
+      state.mapZoom = Math.min(1.6, Math.max(0.65, state.mapZoom + delta));
+      renderKnowledgeMap();
+    }
+
+    function resetMapZoom() {
+      state.mapZoom = 1;
+      renderKnowledgeMap();
+    }
+
+    function renderKnowledgeMap() {
+      const branches = getAllMapBranches();
+      const isDark = document.documentElement.classList.contains('dark');
+
+      // Render SVG Graph
+      const svg = document.getElementById('knowledgeMapSvg');
+      const width = 920;
+      const height = Math.max(560, branches.length * 64 + 80);
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.style.transform = `scale(${state.mapZoom})`;
+      svg.style.transformOrigin = 'top left';
+
+      const rootX = 130;
+      const rootY = height / 2;
+      const pdpaX = 360;
+      const pdpaY = height / 2;
+      const branchX = 630;
+
+      let paths = '';
+      let nodes = '';
+
+      // Line Root -> PDPA
+      paths += `<path d="M ${rootX + 95} ${rootY} C ${rootX + 140} ${rootY}, ${pdpaX - 120} ${pdpaY}, ${pdpaX - 95} ${pdpaY}" fill="none" stroke="${isDark ? '#475569' : '#94A3B8'}" stroke-width="2.5" />`;
+
+      // Branch nodes
+      branches.forEach((b, i) => {
+        const y = 50 + i * ((height - 100) / Math.max(1, branches.length - 1));
+        const isSel = state.selectedMapNodeId === b.id;
+
+        paths += `<path d="M ${pdpaX + 95} ${pdpaY} C ${pdpaX + 160} ${pdpaY}, ${branchX - 120} ${y}, ${branchX - 115} ${y}" fill="none" stroke="${b.color}" stroke-width="${isSel ? 3.5 : 2}" opacity="${isSel ? 1 : 0.65}" />`;
+
+        nodes += `
+          <g class="map-node" onclick="selectMapNode('${b.id}')">
+            <rect x="${branchX - 115}" y="${y - 21}" width="265" height="42" rx="12"
+              fill="${isSel ? b.color : (isDark ? '#1E293B' : '#FFFFFF')}"
+              stroke="${b.color}" stroke-width="${isSel ? 3 : 2}" />
+            <circle cx="${branchX - 97}" cy="${y}" r="5" fill="${isSel ? '#FFFFFF' : b.color}" />
+            <text x="${branchX - 84}" y="${y + 4}" font-size="12.5" font-weight="600"
+              fill="${isSel ? '#FFFFFF' : (isDark ? '#F1F5F9' : '#1E293B')}">${b.title.length > 29 ? b.title.slice(0, 29) + '…' : b.title}</text>
+          </g>
+        `;
+      });
+
+      // Root & PDPA Center Nodes
+      nodes += `
+        <g class="map-node" onclick="selectMapNode('root')">
+          <rect x="${rootX - 95}" y="${rootY - 34}" width="190" height="68" rx="16" fill="#0F172A" stroke="#3B82F6" stroke-width="2.5" />
+          <text x="${rootX}" y="${rootY - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">กฎหมายการเงินและ</text>
+          <text x="${rootX}" y="${rootY + 14}" text-anchor="middle" font-size="12" font-weight="700" fill="#93C5FD">ธุรกิจโลกสมัยใหม่</text>
+        </g>
+        <g class="map-node" onclick="selectMapNode('pdpa-hub')">
+          <rect x="${pdpaX - 95}" y="${pdpaY - 30}" width="190" height="60" rx="16" fill="#2563EB" stroke="#1D4ED8" stroke-width="2" />
+          <text x="${pdpaX}" y="${pdpaY - 4}" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">กฎหมาย PDPA</text>
+          <text x="${pdpaX}" y="${pdpaY + 14}" text-anchor="middle" font-size="11" fill="#DBEAFE">พ.ร.บ. 2562 (${branches.length} หัวข้อ)</text>
+        </g>
+      `;
+
+      svg.innerHTML = paths + nodes;
+
+      // Render Tree Mode
+      document.getElementById('mapTreeContainer').innerHTML = `
+        <div class="p-4 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center gap-2">
+          <i data-lucide="folder-tree" class="w-4 h-4 text-blue-400"></i> วิชากฎหมายว่าด้วยการเงินและธุรกิจโลกสมัยใหม่
+        </div>
+        <div class="pl-5 border-l-2 border-blue-500/40 space-y-2.5 ml-4">
+          ${branches.map(b => `
+            <div onclick="selectMapNode('${b.id}')" class="cursor-pointer p-3.5 rounded-xl border transition ${state.selectedMapNodeId === b.id ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-500' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 hover:border-blue-400'}">
+              <div class="flex items-center justify-between">
+                <div class="font-bold text-sm flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full" style="background:${b.color}"></span>
+                  ${b.title}
+                </div>
+                <span class="text-xs text-blue-600 dark:text-blue-400 font-semibold">ดูรายละเอียด →</span>
+              </div>
+              ${b.subtopics && b.subtopics.length ? `
+                <div class="flex flex-wrap gap-1.5 mt-2 pl-5">
+                  ${b.subtopics.map(st => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">${st}</span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      renderMapInspector();
+      lucide.createIcons();
+    }
+
+    function selectMapNode(nodeId) {
+      state.selectedMapNodeId = nodeId;
+      renderKnowledgeMap();
+    }
+
+    function renderMapInspector() {
+      const box = document.getElementById('mapInspectorContent');
+      const id = state.selectedMapNodeId;
+
+      if (id === 'root' || id === 'pdpa-hub') {
+        const isRoot = id === 'root';
+        const title = isRoot ? 'วิชากฎหมายว่าด้วยการเงินและธุรกิจโลกสมัยใหม่' : 'กฎหมายคุ้มครองข้อมูลส่วนบุคคล (PDPA)';
+        const desc = isRoot
+          ? 'รายวิชาที่บูรณาการกฎหมายสำคัญสำหรับโลกธุรกิจดิจิทัลและการเงินสมัยใหม่ ครอบคลุม PDPA กฎหมายสินทรัพย์ดิจิทัล ฟินเทค และพาณิชย์อิเล็กทรอนิกส์'
+          : 'พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 บังคับใช้เต็มรูปแบบตั้งแต่ 1 มิถุนายน 2565 เพื่อคุ้มครองสิทธิความเป็นส่วนตัวของบุคคลธรรมดาและสร้างมาตรฐานการจัดการข้อมูลขององค์กร';
+        box.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">โหนดหลัก</span>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-3">${title}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">${desc}</p>
+          <button onclick="startSpeech(['${title}। ${desc}'], '${title}')" class="mt-4 w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
+            <i data-lucide="volume-2" class="w-4 h-4"></i> ฟังคำอธิบายโหนดนี้
+          </button>
+        `;
+        return;
+      }
+
+      const branch = getAllMapBranches().find(b => b.id === id) || getAllMapBranches()[0];
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold text-white" style="background:${branch.color}">${branch.isModule ? 'บทเรียนหลัก' : 'หัวข้อเพิ่มเติม'}</span>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-3 leading-snug">${branch.fullTitle || branch.title}</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">${branch.desc}</p>
+        ${branch.subtopics && branch.subtopics.length ? `
+          <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 uppercase mb-2">หัวข้อย่อยในโหนดนี้</div>
+            <ul class="space-y-1.5 text-sm text-slate-700 dark:text-slate-200">
+              ${branch.subtopics.map(st => `<li class="flex items-start gap-2"><span class="text-blue-500">•</span><span>${st}</span></li>`).join('')}
+            </ul>
+          </div>
+        ` : ''}
+        <div class="mt-5 space-y-2">
+          <button onclick="startSpeech(['${(branch.fullTitle || branch.title).replace(/'/g, '')}। ${branch.desc.replace(/'/g, '')}'], '${branch.title.replace(/'/g, '')}')" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+            <i data-lucide="volume-2" class="w-4 h-4"></i> ฟังคำอธิบายโหนดนี้
+          </button>
+          ${branch.isModule ? `
+            <button onclick="jumpToModule('${branch.id}')" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 text-white text-sm font-bold transition">
+              ไปที่บทเรียนเต็ม →
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function toggleAddNodeModal(show) {
+      document.getElementById('addNodeModal').classList.toggle('hidden', !show);
+    }
+
+    function handleAddMapNode(e) {
+      e.preventDefault();
+      const title = document.getElementById('newNodeTitle').value.trim();
+      const desc = document.getElementById('newNodeDesc').value.trim();
+      const color = document.getElementById('newNodeColor').value;
+      if (!title || !desc) return;
+
+      const newNode = {
+        id: 'custom-' + Date.now(),
+        title,
+        fullTitle: title,
+        desc,
+        color,
+        isModule: false,
+        subtopics: []
+      };
+      state.customMapNodes.push(newNode);
+      state.selectedMapNodeId = newNode.id;
+      document.getElementById('newNodeTitle').value = '';
+      document.getElementById('newNodeDesc').value = '';
+      toggleAddNodeModal(false);
+      renderKnowledgeMap();
+      showToast(`เพิ่มหัวข้อ "${title}" เข้าผังโครงสร้างแล้ว`, 'success');
+    }
+
+    // =========================================================================
+    // 8. VIEW 3: COURSE STUDIO (UPLOAD SLIDES & VIDEOS)
+    // =========================================================================
+    function handleSlideUpload(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const url = URL.createObjectURL(file);
+        state.tempSlides.push({ name: file.name, type: file.type || 'application/octet-stream', url });
+      });
+      renderTempSlidesPreview();
+    }
+
+    function renderTempSlidesPreview() {
+      const el = document.getElementById('uploadedSlidesPreview');
+      if (!state.tempSlides.length) {
+        el.innerHTML = '';
+        return;
+      }
+      el.innerHTML = state.tempSlides.map((f, i) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 text-xs">
+          <span class="truncate font-medium text-blue-800 dark:text-blue-200 flex items-center gap-2"><i data-lucide="file-check" class="w-4 h-4 shrink-0"></i> ${f.name}</span>
+          <button type="button" onclick="removeTempSlide(${i})" class="text-rose-500 hover:text-rose-700 font-bold ml-2">ลบ</button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function removeTempSlide(idx) {
+      state.tempSlides.splice(idx, 1);
+      renderTempSlidesPreview();
+    }
+
+    function handleVideoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      state.tempVideoUrl = URL.createObjectURL(file);
+      state.tempVideoType = 'local';
+      document.getElementById('youtubeUrlInput').value = '';
+      document.getElementById('uploadedVideoPreview').innerHTML = `
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold text-emerald-600 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-4 h-4"></i> อัปโหลดวิดีโอแล้ว: ${file.name}</div>
+          <video controls src="${state.tempVideoUrl}" class="w-full rounded-xl max-h-48 bg-black"></video>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function convertYoutubeToEmbed(url) {
+      const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+      return match ? `https://www.youtube.com/embed/${match[1]}` : '';
+    }
+
+    function previewYoutubeUrl(url) {
+      const embed = convertYoutubeToEmbed(url.trim());
+      if (embed) {
+        state.tempVideoUrl = embed;
+        state.tempVideoType = 'youtube';
+        document.getElementById('uploadedVideoPreview').innerHTML = `
+          <div class="aspect-video w-full rounded-xl overflow-hidden bg-black">
+            <iframe class="w-full h-full" src="${embed}" frameborder="0" allowfullscreen></iframe>
+          </div>
+        `;
+      } else if (!url.trim()) {
+        state.tempVideoUrl = '';
+        state.tempVideoType = 'narrator';
+        document.getElementById('uploadedVideoPreview').innerHTML = '';
+      }
+    }
+
+    function fillDemoUpload() {
+      document.getElementById('lessonTitleInput').value = 'กฎหมายสินทรัพย์ดิจิทัลและคริปโทเคอร์เรนซี (พ.ร.ก. 2561)';
+      document.getElementById('lessonCategoryInput').value = 'กฎหมายสินทรัพย์ดิจิทัล (Digital Assets)';
+      document.getElementById('lessonSummaryInput').value = 'พ.ร.ก. การประกอบธุรกิจสินทรัพย์ดิจิทัล พ.ศ. 2561 กำกับดูแลทั้งคริปโทเคอร์เรนซีและโทเคนดิจิทัล โดยกำหนดให้ผู้ประกอบธุรกิจ เช่น ศูนย์ซื้อขาย นายหน้า และผู้ค้า ต้องได้รับใบอนุญาตจากกระทรวงการคลังภายใต้การกำกับของ ก.ล.ต.';
+      document.getElementById('lessonBodyInput').value = 'สินทรัพย์ดิจิทัลตามกฎหมายไทยแบ่งออกเป็น 2 ประเภทหลัก ได้แก่ คริปโทเคอร์เรนซี (Cryptocurrency) ซึ่งใช้เป็นสื่อกลางในการแลกเปลี่ยน และโทเคนดิจิทัล (Digital Token) ซึ่งกำหนดสิทธิในการร่วมลงทุนหรือสิทธิในการได้มาซึ่งสินค้าและบริการ\n\nการเสนอขายโทเคนดิจิทัลต่อประชาชน (ICO) ต้องได้รับอนุญาตจากสำนักงาน ก.ล.ต. และเสนอขายผ่านผู้ให้บริการระบบเสนอขายโทเคนดิจิทัล (ICO Portal) เพื่อคุ้มครองผู้ลงทุนและป้องกันการฉ้อโกง';
+      document.getElementById('lessonBulletsInput').value = 'แบ่งสินทรัพย์ดิจิทัลเป็น 2 ประเภท: คริปโทเคอร์เรนซี และ โทเคนดิจิทัล\nผู้ประกอบธุรกิจศูนย์ซื้อขาย (Exchange) ต้องได้รับใบอนุญาตจาก รมว.คลัง\nการทำ ICO ต้องผ่าน ICO Portal ที่ ก.ล.ต. ให้ความเห็นชอบ';
+      showToast('โหลดข้อมูลตัวอย่าง "กฎหมายสินทรัพย์ดิจิทัล" เรียบร้อย กดสร้างบทเรียนได้เลย!', 'info');
+    }
+
+    function resetUploadForm() {
+      document.getElementById('createLessonForm').reset();
+      state.tempSlides = [];
+      state.tempVideoUrl = '';
+      state.tempVideoType = 'narrator';
+      document.getElementById('uploadedSlidesPreview').innerHTML = '';
+      document.getElementById('uploadedVideoPreview').innerHTML = '';
+    }
+
+    function handleCreateLesson(e) {
+      e.preventDefault();
+      const title = document.getElementById('lessonTitleInput').value.trim();
+      const category = document.getElementById('lessonCategoryInput').value;
+      const summary = document.getElementById('lessonSummaryInput').value.trim();
+      const body = document.getElementById('lessonBodyInput').value.trim();
+      const bulletsRaw = document.getElementById('lessonBulletsInput').value.trim();
+      const bullets = bulletsRaw ? bulletsRaw.split('\n').map(s => s.trim()).filter(Boolean) : [];
+      const paragraphs = body.split('\n').map(s => s.trim()).filter(Boolean);
+
+      const newId = 'm-custom-' + Date.now();
+      const newModule = {
+        id: newId,
+        code: `โมดูล ${MODULES.length + 1}`,
+        title,
+        shortTitle: title.length > 26 ? title.slice(0, 26) + '…' : title,
+        category,
+        readTime: '5 นาที',
+        color: '#2563EB',
+        legalArticles: [category],
+        summary,
+        sections: paragraphs.map((p, i) => ({
+          heading: i === 0 ? 'สาระสำคัญของบทเรียน' : `ประเด็นสำคัญส่วนที่ ${i + 1}`,
+          content: p,
+          bullets: i === paragraphs.length - 1 && bullets.length ? bullets : undefined
+        })),
+        warnings: [],
+        slides: [
+          { title, subtitle: category, points: bullets.length ? bullets : [summary] }
+        ],
+        videoType: state.tempVideoType,
+        videoUrl: state.tempVideoUrl,
+        uploadedSlides: [...state.tempSlides],
+        relatedCaseIds: []
+      };
+
+      MODULES.push(newModule);
+      resetUploadForm();
+      updateProgressUI();
+      showToast(`สร้างบทเรียน "${title}" และอัปเดตผังโครงสร้างเรียบร้อย!`, 'success');
+      jumpToModule(newId);
+    }
+
+    // =========================================================================
+    // 9. VIEW 4: CASES & PDPC ADVISORY LIBRARY
+    // =========================================================================
+    function setCaseFilter(filter) {
+      state.caseFilter = filter;
+      document.querySelectorAll('.case-filter-btn').forEach(btn => {
+        if (btn.dataset.casefilter === filter) {
+          btn.className = 'case-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-blue-600';
+        } else {
+          btn.className = 'case-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200';
+        }
+      });
+      renderCasesLibrary();
+    }
+
+    function renderCaseCardHtml(c) {
+      const badgeStyles = {
+        foreign: 'bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+        pdpc: 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+        template: 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+      };
+      return `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-4 hover:shadow-md transition">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeStyles[c.type]}">${c.badge}</span>
+              <button onclick="speakCase('${c.id}')" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-blue-600 dark:text-blue-400 transition" title="ฟังกรณีศึกษานี้">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white leading-snug">${c.title}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${c.summary}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200">
+            <span class="font-bold text-blue-600 dark:text-blue-400">หลักกฎหมาย / ข้อสรุป: </span>${c.takeaway}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCasesLibrary() {
+      const q = (document.getElementById('caseSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = CASES.filter(c => {
+        const matchType = state.caseFilter === 'all' || c.type === state.caseFilter;
+        const matchQ = !q || c.title.toLowerCase().includes(q) || c.summary.toLowerCase().includes(q) || c.badge.toLowerCase().includes(q) || c.takeaway.toLowerCase().includes(q);
+        return matchType && matchQ;
+      });
+      document.getElementById('casesGrid').innerHTML = filtered.length
+        ? filtered.map(renderCaseCardHtml).join('')
+        : `<div class="col-span-full text-center py-12 text-slate-500">ไม่พบกรณีศึกษาที่ค้นหา</div>`;
+      lucide.createIcons();
+    }
+
+    function speakCase(caseId) {
+      const c = CASES.find(x => x.id === caseId);
+      if (!c) return;
+      startSpeech([`${c.title}। ${c.summary}। ข้อสรุป: ${c.takeaway}`], c.title);
+    }
+
+    // =========================================================================
+    // 10. VIEW 5: INTERACTIVE QUIZ
+    // =========================================================================
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      const answeredCount = Object.keys(state.quizAnswers).length;
+      const score = QUIZ_QUESTIONS.reduce((acc, q, idx) => acc + (state.quizAnswers[idx] === q.answer ? 1 : 0), 0);
+
+      let html = '';
+      if (answeredCount === QUIZ_QUESTIONS.length) {
+        html += `
+          <div class="mb-5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-2xl p-6 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-100">สรุปผลคะแนนของคุณ</div>
+              <div class="text-3xl font-bold mt-1">${score} / ${QUIZ_QUESTIONS.length} คะแนน (${Math.round((score / QUIZ_QUESTIONS.length) * 100)}%)</div>
+              <div class="text-sm text-emerald-50 mt-1">${score >= 8 ? 'ยอดเยี่ยมมาก! คุณเข้าใจหลักการ PDPA เป็นอย่างดี' : 'ทบทวนคำอธิบายด้านล่างแล้วลองทำใหม่อีกครั้งนะครับ'}</div>
+            </div>
+            <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-white text-emerald-700 font-bold text-sm shadow-sm hover:bg-emerald-50">ทำแบบทดสอบอีกครั้ง</button>
+          </div>
+        `;
+      }
+
+      html += `<div class="space-y-4">` + QUIZ_QUESTIONS.map((q, qIdx) => {
+        const picked = state.quizAnswers[qIdx];
+        const hasPicked = picked !== undefined;
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">${q.q}</h3>
+            <div class="grid grid-cols-1 gap-2">
+              ${q.options.map((opt, oIdx) => {
+                let cls = 'border-slate-200 dark:border-slate-700 hover:border-blue-400 bg-slate-50/50 dark:bg-slate-800/40';
+                if (hasPicked) {
+                  if (oIdx === q.answer) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 font-semibold';
+                  else if (oIdx === picked) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-900/30 text-rose-800 dark:text-rose-200';
+                }
+                return `
+                  <button onclick="answerQuiz(${qIdx}, ${oIdx})" ${hasPicked ? 'disabled' : ''} class="text-left px-4 py-3 rounded-xl border text-sm transition flex items-center justify-between ${cls}">
+                    <span>${opt}</span>
+                    ${hasPicked && oIdx === q.answer ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>' : ''}
+                    ${hasPicked && oIdx === picked && oIdx !== q.answer ? '<i data-lucide="x-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${hasPicked ? `
+              <div class="p-3.5 rounded-xl text-xs leading-relaxed ${picked === q.answer ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800'}">
+                <strong>คำอธิบาย:</strong> ${q.explain}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('') + `</div>`;
+
+      container.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      if (state.quizAnswers[qIdx] !== undefined) return;
+      state.quizAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      state.quizAnswers = {};
+      renderQuiz();
+      showToast('รีเซ็ตแบบทดสอบเรียบร้อยแล้ว', 'info');
+    }
+  </script>
+</body>
+</html>
